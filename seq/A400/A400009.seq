@@ -1,0 +1,27 @@
+%I A400009 #5 Nov 28 2026 16:38:54
+%S A400009 0,1,0,3,2,1,0,4,5,1,0,7,6,4,8,7,6,2,3,6,3,1,0,9,8,2,5,10,11,13,12,0,
+%T A400009 6,9,14,8,9,14,12,10,11,4,5,2,14,11,10,16,6,17,9,17,16,0,17,9,1,15,14,
+%U A400009 8,9,0,20,19,10
+%N A400009 Sprague-Grundy value of the sieve game on {2, ..., n}: a move crosses out a number not yet crossed out together with all its multiples, and the player who makes the last move wins.
+%C A400009 Two players alternately choose a number from {2, ..., n} that has not yet been crossed out, and cross out that number together with all of its multiples still on the board. Each move is one step of the sieve of Eratosthenes: if both players always choose the least number not yet crossed out, the numbers chosen are the primes <= n.
+%C A400009 Equivalently, this is Chomp played on {1, ..., n} ordered by divisibility, with 1 as the poisoned element. When the board is the set of divisors of a fixed N > 1 (Schuh's game of divisors), the first player always wins by a strategy-stealing argument, because N is a multiple of every element. The set {2, ..., n} has no such element, and the second player wins exactly when a(n) = 0, which happens for n = 3, 7, 11, 23, 32, 54, 62 and for no other n with 2 <= n <= 65.
+%C A400009 A prime p with n/2 < p <= n neither divides nor is divisible by any other number on the board, so it is an independent Nim heap of size 1. Hence a(n) is the XOR of (A000720(n) - A000720(floor(n/2))) mod 2 with the value of the game on the remaining numbers.
+%C A400009 The positions of the game are the subsets of {2, ..., n} that contain every divisor d >= 2 of each of their elements. Their maximal elements form a primitive set, so the game has A051026(n) - 1 positions.
+%C A400009 The terms were computed with memoized Sprague-Grundy values and two reductions. (i) A position is the disjunctive sum of the connected components of its divisibility graph. (ii) If A and B are disjoint subsets of a position D, each closed under taking multiples within D, and some automorphism of D swaps A and B and fixes every other element, then D and D minus (A union B) have the same value, by a mirror strategy. For a prime p >= 7 whose square is not on the board, the multiples of p on the board form such a subset, so two such primes with the same set of cofactors can both be removed. A direct search without these reductions gives the same winning first moves for n <= 27.
+%D A400009 D. Gale, A curious Nim-type game, Amer. Math. Monthly 81 (1974), 876-879.
+%H A400009 Wikipedia, <a href="https://en.wikipedia.org/wiki/Chomp">Chomp</a>.
+%H A400009 Wikipedia, <a href="https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes">Sieve of Eratosthenes</a>.
+%F A400009 a(n) = a(n-1) XOR 1 if n is prime.
+%e A400009 a(4) = 3: from {2, 3, 4}, crossing out 2 leaves {3}, of value 1; crossing out 3 leaves {2, 4}, of value 2; crossing out 4 leaves {2, 3}, of value 0. So a(4) = mex{0, 1, 2} = 3.
+%e A400009 a(7) = 0: on {2, ..., 7} the primes 5 and 7 are isolated, and together they are worth 0. On {2, 3, 4, 6} every move loses: after 2 the opponent crosses out 3, after 3 the opponent crosses out 2, after 4 the opponent crosses out 6, and after 6 the opponent crosses out 4. In the last two cases {2, 3} is left, where each player crosses out one number.
+%o A400009 (Python)
+%o A400009 from functools import lru_cache
+%o A400009 @lru_cache(maxsize=None)
+%o A400009 def g(s):  # s = frozenset of the numbers not yet crossed out
+%o A400009     return min(set(range(len(s)+1)) - {g(frozenset(y for y in s if y % x)) for x in s})
+%o A400009 def a(n): return g(frozenset(range(2, n+1)))
+%o A400009 print([a(n) for n in range(1, 25)])
+%Y A400009 Cf. A000040, A000720, A051026.
+%K A400009 nonn,hard,more,new
+%O A400009 1,4
+%A A400009 _Pietro Tiaraju Giavarina dos Santos_, Nov 22 2026

@@ -1,0 +1,31 @@
+%I A399085 #24 Nov 28 2026 21:55:54
+%S A399085 4,41,1179,86342,14681479,5478474381
+%N A399085 Number of ordered pairs of topologies on subsets of {1..n} whose interior operators commute.
+%C A399085 A topology whose point set is a subset U of {1..n} is identified with its interior operator A on the power set of {1..n}, where A(S) is the union of the open sets contained in S. These operators are exactly the maps that are contracting (A(S) is a subset of S), meet-preserving (A(S intersect T) = A(S) intersect A(T)) and idempotent; they are counted by A326878. A and B commute if A(B(S)) = B(A(S)) for every S.
+%C A399085 Two such operators A, B commute if and only if A maps every fixed point of B to a fixed point of B and B maps every fixed point of A to a fixed point of A. Proof: if B(S) = S, then B(A(S)) = A(B(S)) = A(S). Conversely, B(S) is a subset of S gives A(B(S)) contained in A(S), and A(B(S)) is a fixed point of B, so A(B(S)) = B(A(B(S))) is contained in B(A(S)); by symmetry the two sides are equal.
+%C A399085 a(n)/A326878(n)^2 is the probability that two independent uniformly random such operators commute.
+%e A399085 a(1) = 4: the two topologies on subsets of {1} (on the empty set and on {1}) have interior operators S -> {} and S -> S, and all 4 ordered pairs commute.
+%o A399085 (Python)
+%o A399085 from itertools import product
+%o A399085 def preorders(U):
+%o A399085     P = [(a, b) for a in U for b in U if a != b]
+%o A399085     for bits in product((0, 1), repeat=len(P)):
+%o A399085         R = {(a, a) for a in U} | {p for p, b in zip(P, bits) if b}
+%o A399085         if all((a, d) in R for (a, b) in R for (c, d) in R if b == c):
+%o A399085             yield R
+%o A399085 def ops(n, strict=False):
+%o A399085     subsets = [frozenset(i for i in range(n) if s >> i & 1) for s in range(1 << n)]
+%o A399085     idx = {S: k for k, S in enumerate(subsets)}
+%o A399085     for U in subsets:
+%o A399085         if strict and len(U) < n: continue
+%o A399085         for R in preorders(sorted(U)):
+%o A399085             up = {x: {y for (z, y) in R if z == x} for x in U}
+%o A399085             yield [idx[frozenset(x for x in U if up[x] <= S)] for S in subsets]
+%o A399085 def a(n):
+%o A399085     L = list(ops(n))
+%o A399085     return sum(all(A[B[s]] == B[A[s]] for s in range(1 << n)) for A in L for B in L)
+%o A399085 print([a(n) for n in range(1, 5)])
+%Y A399085 Cf. A000798, A001035, A326878, A354458, A399775.
+%K A399085 nonn,more,new
+%O A399085 1,1
+%A A399085 _Ha Phan Thanh Hai_, Nov 22 2026
