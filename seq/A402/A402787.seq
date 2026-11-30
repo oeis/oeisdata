@@ -1,0 +1,58 @@
+%I A402787 #11 Nov 29 2026 19:20:14
+%S A402787 2,4,8,15,16,30,32,60,64,120,128,240,256,480,511,512,960,1022,1023,
+%T A402787 1024,1920,2044,2045,2046,2047,2048,3839,3840,4088,4089,4090,4092,
+%U A402787 4094,4095,4096,7677,7678,7679,7680,8175,8176,8177,8178,8180,8184,8188,8189,8190
+%N A402787 Positions of records in A402487.
+%C A402787 Every power of 2 is a term. A402487(2k) = 2*A402487(k). If k > 2 is a term, so is ceiling(k/2).
+%C A402787 In particular every odd term is composite.  143846 of the 328263 terms up to 2^31 are odd (43.8%)
+%C A402787 Every 2^k is a term, and the term just before 2^(k+1) has the form 2^(k+1) - 2^j.
+%H A402787 Jeff Sponaugle, <a href="/A402787/b402787.txt">Table of n, a(n) for n = 1..10000</a>
+%F A402787 A402487(a(n)) = A402786(n).
+%F A402787 a(n+1) <= 2*a(n).
+%e A402787 a(4) = 15 because A402487(15) = 5 is larger than A402487(m) for all 2 <= m < 15, whose maximum is A402487(8) = A402487(12) = 4.
+%e A402787 The terms grouped by size, one row for each k with 2^k <= a(n) < 2^(k+1):
+%e A402787    k | terms
+%e A402787   ---+---------------------------------------
+%e A402787    1 | 2
+%e A402787    2 | 4
+%e A402787    3 | 8, 15
+%e A402787    4 | 16, 30
+%e A402787    5 | 32, 60
+%e A402787    6 | 64, 120
+%e A402787    7 | 128, 240
+%e A402787    8 | 256, 480, 511
+%e A402787    9 | 512, 960, 1022, 1023
+%e A402787   10 | 1024, 1920, 2044, 2045, 2046, 2047
+%e A402787 Each row contains twice every term of the row above. The other terms, 15, 511, 1023, 2045 and 2047, are odd, and for each odd term m, (m+1)/2 is also a term.
+%o A402787 (PARI) lista(nn) = my(v=vector(nn), r=0); for(n=2, nn, v[n] = if(isprime(n), 1, v[n\2] + v[n\/2]); if(v[n] > r, r = v[n]; print1(n, ", ")));
+%o A402787 (PARI) \\ Faster: list_below(K) returns all terms < 2^K; f(n) = A402487(n).
+%o A402787 f(n) = my(q=n, c=1, d=0, s=0); while(c||d, if(c && isprime(q), s+=c; c=0); if(d && isprime(q+1), s+=d; d=0); if(q%2, d+=c+d, c+=c+d); q\=2); s;
+%o A402787 list_below(K) =
+%o A402787 {
+%o A402787   my(S = [[2, 1]], R = List([2]), C, T, best, t, v, c);
+%o A402787   for(k = 2, K-1,
+%o A402787     C = List();
+%o A402787     for(i = 1, #S,
+%o A402787       t = S[i][1]; v = S[i][2];
+%o A402787       listput(C, [2*t, 2*v]);
+%o A402787       if(i > 1, c = 2*t-1; listput(C, [c, if(isprime(c), 1, f(t-1) + v)])));
+%o A402787     c = 2^(k+1)-1; listput(C, [c, if(isprime(c), 1, f(2^k-1) + 2^(k-1))]);
+%o A402787     C = vecsort(Vec(C), 1); T = List(); best = 0;
+%o A402787     for(i = 1, #C, if(C[i][2] > best, best = C[i][2]; listput(T, C[i]); listput(R, C[i][1])));
+%o A402787     S = Vec(T));
+%o A402787   Vec(R);
+%o A402787 }
+%o A402787 (Python)
+%o A402787 from sympy import isprime
+%o A402787 def positions_list(nn): # positions of records of A402487(n) for 2 <= n <= nn
+%o A402787     v, r, out = [0]*(nn+1), 0, []
+%o A402787     for n in range(2, nn+1):
+%o A402787         v[n] = 1 if isprime(n) else v[n>>1] + v[n+1>>1]
+%o A402787         if v[n] > r:
+%o A402787             r = v[n]
+%o A402787             out.append(n)
+%o A402787     return out
+%Y A402787 Cf. A000079, A402487, A402786.
+%K A402787 nonn,new
+%O A402787 1,1
+%A A402787 _Jeff Sponaugle_, Nov 27 2026

@@ -1,0 +1,39 @@
+%I A402518 #6 Nov 29 2026 14:17:27
+%S A402518 0,0,1,1,1,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,1,1,1,0,0,0,0,0,0,0,
+%T A402518 0,1,3,1,1,1,1,1,1,1,0,1,0,0,0,0,0,0,0,0,1,0,1,1,1,1,1,1,1,1,1,0,1,0,
+%U A402518 0,0,0,0,0,0,0,0,0,3,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0
+%N A402518 Sprague-Grundy value of a single heap of size n in the game where a move splits a heap into two unequal positive heaps whose sizes are not currently present.
+%C A402518 A position is the set of current heap sizes, such as {1,5}; play starts from {n}. A move replaces one heap, of size k say, by two heaps of sizes i < j with i + j = k, neither equal in size to another current heap, so all sizes stay distinct. Heaps of size 1 or 2 never split, since 2 = 1+1 has equal parts. The Sprague-Grundy value of a position is the least nonnegative integer that is not the value of a position reachable in one move (the mex, or minimum excluded value), so it is 0 when there is no move. The player unable to move loses; with optimal play, the player to move loses exactly when the value is 0.
+%C A402518 The positions that can arise from {n}, {n} included, are exactly the A000009(n) partitions of n into distinct parts (proved in the notes file). Let M(n) = A003056(n) = floor((sqrt(8*n+1) - 1)/2), the largest number of heaps in such a position; every move adds a heap, so the longest game from {n} has M(n) - 1 moves. For n <= 36, a(n) = (M(n) - 1) mod 2 = A057211(n+1): the player to move wins exactly when the longest game has an odd number of moves. The first departure is a(37) = 3. For n <= 196 the only values are 0, 1 and 3, and 3 occurs only at n = 37 and 78.
+%C A402518 Let c(n) be the largest value of a position that can arise from {n}. Then c(n) <= M(n) - 1, since a position of value h admits h further moves; also c(n) >= log(n)/(4*log(3)) - O(1), so c(n) tends to infinity. Both bounds are proved in the notes file, the lower one by embedding the graph game Arc Kayles (see Dailly, Gledel, and Heinrich) in the positions that can arise from {n}. For n <= 196, c(n) <= 7, with equality first at n = 136. The lower bound only says that positions of large value occur in the game from {n}; neither player need be able to force play into them, so it says nothing about a(n). Whether a(n) is bounded or eventually periodic is not known.
+%C A402518 Grundy's game (A002188; Grundy 1939; Berlekamp, Conway, and Guy) has the same splits without the rule on present sizes, so equal heaps may coexist. A348850 and A348851 count the final trees of splits from the heap n, unordered and ordered, under a stricter rule: no size may occur twice in a tree, even after the heap of that size has been split, so the play from {10} in the example is not allowed there.
+%D A402518 Elwyn R. Berlekamp, John H. Conway, and Richard K. Guy, Winning Ways for Your Mathematical Plays, 2nd edition, Vol. 1, A K Peters, 2001, Chapter 4, pp. 96-97.
+%H A402518 Alper Ferudun, <a href="/A402518/b402518.txt">Table of n, a(n) for n = 1..196</a>
+%H A402518 Antoine Dailly, Valentin Gledel, and Marc Heinrich, <a href="https://doi.org/10.1007/s00182-018-0639-5">A generalization of Arc-Kayles</a>, Internat. J. Game Theory 48 (2019), 491-511; arXiv:1709.05219 [math.CO], 2017-2018.
+%H A402518 Alper Ferudun, <a href="/A402517/a402517.txt">Notes, proofs and sources for A402517 and this sequence</a>.
+%H A402518 Patrick M. Grundy, <a href="/A002188/a002188.pdf">Mathematics and Games</a>, Eureka 2 (1939), 6-8.
+%F A402518 a(n) = A402517(2^(n-1)), where A402517(m) is the value of the position whose heaps are the places of the 1 bits of m, counted from 1 at the least significant bit.
+%e A402518 The heap 6 can be split only into 1+5 or 2+4, since 3+3 has equal parts. From {1,5} the split 5 = 1+4 is blocked by the heap 1, so the only move is 5 = 2+3, to {1,2,3}; from {2,4} the only move, 4 = 1+3, also leads to {1,2,3}. In {1,2,3} the split 3 = 1+2 is blocked, so {1,2,3} has no moves and value 0. Hence {1,5} and {2,4} have value mex({0}) = 1, and a(6) = mex({1}) = 0, although the heap 6 has moves.
+%e A402518 A size may return after its heap has been split: the play {10} -> {3,7} -> {1,2,7} -> {1,2,3,4} is legal, since no heap 3 is present when 7 is split into 3 and 4.
+%o A402518 (Python)
+%o A402518 import functools
+%o A402518 def mex(v):
+%o A402518  g=0
+%o A402518  while g in v:g+=1
+%o A402518  return g
+%o A402518 @functools.cache
+%o A402518 def sg(p):
+%o A402518  vals=set();occupied=set(p)
+%o A402518  for k in p:
+%o A402518   for i in range(1,(k+1)//2):
+%o A402518    j=k-i
+%o A402518    if i not in occupied and j not in occupied:
+%o A402518     vals.add(sg(tuple(sorted((occupied-{k})|{i,j}))))
+%o A402518  return mex(vals)
+%o A402518 for H in range(1, 101):
+%o A402518  sg.cache_clear()
+%o A402518  print(sg((H,)))
+%Y A402518 Cf. A000009, A002188, A003056, A057211, A348850, A348851, A402517.
+%K A402518 nonn,new
+%O A402518 1,37
+%A A402518 _Alper Ferudun_, Nov 20 2026

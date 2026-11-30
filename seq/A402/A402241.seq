@@ -1,0 +1,48 @@
+%I A402241 #10 Nov 29 2026 16:38:02
+%S A402241 1,2,4,8,16,28,45,90,180,296,450,739,1068,1596,2271,4542,9084,15384,
+%T A402241 23900,36581,53861,75938,102974,162675,243780,328858,430955,611515,
+%U A402241 780583,1050545,1373701,2747402,5494804,10174340,16877432,26874481,42302977,61418942,85257219,124353697,203386953,282279430
+%N A402241 Number of subsets of {1..n} that contain the bitwise AND of any two of their elements whenever this AND is not 0.
+%C A402241 Write each number from 1 to 2^k - 1 as the set of positions of the 1's in its binary expansion. Then AND becomes intersection. So a(2^k - 1) counts the families of nonempty subsets of {1..k} in which the intersection of any two members is empty or a member. Adding the empty set gives the intersection-closed families that contain the empty set, so a(2^k - 1) = A102895(k).
+%C A402241 Replacing every x by 2^k - 1 - x maps {1..2^k - 2} onto itself and turns AND into OR. An AND equal to 0 becomes an OR equal to 2^k - 1, which is outside {1..2^k - 2}. So a(2^k - 2) is the same as in the OR version, and a(2^k - 2) = A102894(k).
+%H A402241 Yinon Werner, <a href="/A402241/b402241.txt">Table of n, a(n) for n = 0..77</a>
+%F A402241 For n >= 1, a(n) = 2*a(n-1) if and only if n is a power of 2 or one less than a power of 2; otherwise a(n-1) < a(n) < 2*a(n-1).
+%F A402241 a(2^k - 2) = A102894(k) for k >= 1; a(2^k - 1) = A102895(k) and a(2^k) = 2*A102895(k) for k >= 0.
+%e A402241 a(3) = 8: 1 AND 2 = 0, 1 AND 3 = 1 and 2 AND 3 = 2, so all 8 subsets of {1,2,3} are counted.
+%e A402241 a(5) = 28: the only new condition is that 3 AND 5 = 1, so a subset containing 3 and 5 must contain 1. The 4 subsets of {1..5} that contain 3 and 5 but not 1 are not counted, and a(5) = 32 - 4 = 28.
+%o A402241 (Python)
+%o A402241 from functools import lru_cache
+%o A402241 def a(n):
+%o A402241     # Decide the numbers n, n-1, ..., 1, largest first. For w < v in S, the number w&v is <= w,
+%o A402241     # so the pair (w, v) is checked when w is decided: if w&v is not 0 and not w,
+%o A402241     # then w&v (a smaller number) is forced to be in S.
+%o A402241     @lru_cache(maxsize=None)
+%o A402241     def f(y, forced, res):
+%o A402241         # forced: bit mask of the numbers <= y that must be put in S
+%o A402241         # res: bit mask of the numbers v mod 2^L for the chosen v > y, where L = bit length of y;
+%o A402241         #      only these residues matter, since w&v = w&(v mod 2^L) for every w <= y
+%o A402241         if y == 0: return 1
+%o A402241         L = (y - 1).bit_length()
+%o A402241         def reduce(r):                                  # residues for the next, smaller y
+%o A402241             out, m = 0, (1 << L) - 1
+%o A402241             while r:
+%o A402241                 b = r & -r; r ^= b
+%o A402241                 out |= 1 << ((b.bit_length() - 1) & m)
+%o A402241             return out
+%o A402241         low = (1 << y) - 1
+%o A402241         total = 0
+%o A402241         if not forced >> y & 1:                         # y is not in S
+%o A402241             total += f(y - 1, forced & low, reduce(res))
+%o A402241         new = forced                                    # y is in S
+%o A402241         r = res
+%o A402241         while r:
+%o A402241             b = r & -r; r ^= b
+%o A402241             w = y & (b.bit_length() - 1)
+%o A402241             if w and w != y: new |= 1 << w              # y & v must be in S
+%o A402241         total += f(y - 1, new & low, reduce(res | 1 << y))
+%o A402241         return total
+%o A402241     return f(n, 0, 0)
+%Y A402241 Cf. A102894, A102895, A102897, A326906, A359528, A402240, A402242.
+%K A402241 nonn,new
+%O A402241 0,2
+%A A402241 _Yinon Werner_, Nov 16 2026
