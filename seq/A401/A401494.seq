@@ -1,0 +1,59 @@
+%I A401494 #20 Nov 30 2026 19:10:22
+%S A401494 2,2,2,71,2,2,7,3,2,2,7,2,2,3,233,2,3,2,2,23,2,3,199,2,2,503,2,2,967,
+%T A401494 3,2,521,3,2,23,3,2,2,2,3,2,3,41,2,3,2,31,2,2,2,233,2,3,7,2,2,3319,2,
+%U A401494 3,2,89,3,2,41,3,2,2,2137,2,3,2,3,71,2,3,2,2,2,503,2,3,521,2,457,3
+%N A401494 Smallest prime whose radix-A013929(n) congruence speed never stabilizes.
+%C A401494 Prime bases need not be coprime to A013929(n): a(1) = 2 for radix 4, although gcd(2, 4) = 2. By definition, a(n) >= A390535(n).
+%C A401494 If 5 occurs as a term, then there exists a prime p >= 7 such that p^2 divides both 2^(p-1) - 1 and 3^(p-1) - 1.
+%C A401494 The author conjectures that 5 never occurs. For 1 <= n <= 10^7, a(n) is not in {5, 11, 13, 17, 19, 29, 37, 43, 47, 53, 59, 61, 67, 79, 83}.
+%H A401494 Marco Ripà, <a href="/A401494/b401494.txt">Table of n, a(n) for n = 1..1500</a>
+%H A401494 Marco Ripà, <a href="https://hexagonmath.org/2611.00097v1">Nonconstant Congruence Speeds of Integer Tetration in Non-Squarefree Radices</a>, Hexagon, 2026.
+%H A401494 Marco Ripà and Gabriele Di Pietro, <a href="https://doi.org/10.7546/nntdm.2026.32.3.477-496">A compact notation for peculiar properties characterizing integer tetration</a>, Notes on Number Theory and Discrete Mathematics, 2026, 32(3), 477-496 (see Appendix B).
+%F A401494 Let v_p denote the p-adic valuation, and let the minimum of an empty set be +infinity. Then, a(n) = min{q prime: min_{p | A013929(n), p != q} [(v_2(q^2 - 1) - 1)/v_2(A013929(n)) if p = 2, v_p(q^(p - 1) - 1)/v_p(A013929(n)) if p is odd] is not an integer}.
+%e A401494 a(4) = 71 (radix 12) since 71^2 - 1 = 2^4*3^2*5*7 gives min(3/2, 2) = 3/2, which is nonintegral; all smaller primes give integral minima.
+%o A401494 (Python)
+%o A401494 from itertools import count, islice
+%o A401494 from sympy import factorint, isprime
+%o A401494 def nonstabilizing(m, f):
+%o A401494     t = None
+%o A401494     for p, e in f:
+%o A401494         if p == m:
+%o A401494             continue
+%o A401494         if p == 2:
+%o A401494             x = m*m - 1
+%o A401494             s = (x & -x).bit_length() - 2
+%o A401494         else:
+%o A401494             s, mod = 1, p*p
+%o A401494             while pow(m, p-1, mod) == 1:
+%o A401494                 s += 1
+%o A401494                 mod *= p
+%o A401494         if t is None or s*t[1] < t[0]*e:
+%o A401494             t = (s, e)
+%o A401494     return t is None or t[0] % t[1] != 0
+%o A401494 def primes():
+%o A401494     yield 2
+%o A401494     for q in filter(isprime, count(3, 2)):
+%o A401494         yield q
+%o A401494 def sequence():
+%o A401494     seen = []
+%o A401494     pg = primes()
+%o A401494     for r in count(4):
+%o A401494         f = list(factorint(r).items())
+%o A401494         if all(e == 1 for _, e in f):
+%o A401494             continue
+%o A401494         for q in seen:
+%o A401494             if nonstabilizing(q, f):
+%o A401494                 yield q
+%o A401494                 break
+%o A401494         else:
+%o A401494             while True:
+%o A401494                 q = next(pg)
+%o A401494                 seen.append(q)
+%o A401494                 if nonstabilizing(q, f):
+%o A401494                     yield q
+%o A401494                     break
+%o A401494 print(list(islice(sequence(), 85)))
+%Y A401494 Cf. A000040, A013929, A317905, A373387 (radix-10 constant congruence speed), A379906, A380031, A390597, A390598 (radix-6 constant congruence speed), A390535, A390576.
+%K A401494 nonn,new
+%O A401494 1,1
+%A A401494 _Marco Ripà_, Oct 27 2026

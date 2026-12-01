@@ -1,0 +1,45 @@
+%I A402464 #13 Nov 30 2026 22:27:28
+%S A402464 1,1,2,1,12,12,1,86,264,192,1,835,6890,12120,6720,1,11171,247590,
+%T A402464 832380,1021680,443520,1,198597,12223974,75207300,155381520,142369920,
+%U A402464 49674240,1,4573304,814301572,9132597768,29110579680,42527976960,30421923840,8742666240
+%N A402464 Triangle read by rows: T(n,k) is the number of acyclic digraphs (or DAGs) on n labeled nodes in which every node has in-degree at most 3 and the longest directed path has k arcs, n >= 1, 0 <= k <= n-1.
+%C A402464 Equivalently, the number of such digraphs with exactly k+1 levels, where the level of a node is the number of arcs in the longest directed path that ends at it.
+%C A402464 If the nodes are tasks of unit duration, each with at most 3 immediate predecessors, and an arc u -> v means that u must be finished before v starts, then k+1 is the least time in which all tasks can be done when any number of tasks may run in parallel (the length of a critical path).
+%C A402464 The triangle agrees with A402234 for n <= 4; the first difference is T(5,1) = 835 against 840.
+%H A402464 Tyler Satchel Orden, <a href="/A402464/b402464.txt">Rows n = 1..40 of triangle, flattened</a>
+%H A402464 Wikipedia, <a href="https://en.wikipedia.org/wiki/Longest_path_problem">Longest path problem</a>.
+%F A402464 T(n,k) = Sum_{(m_1,...,m_{k+1})} n!/(m_1!*...*m_{k+1}!) * Product_{j=2..k+1} F(m_{j-1}, m_1+...+m_{j-2})^m_j, where the sum is over the compositions of n into k+1 parts and F(p,q) = Sum_{i=1..3} (binomial(p+q,i) - binomial(q,i)) is the number of sets of at most 3 parents, chosen from p+q nodes, that contain at least one of p given nodes. (m_j is the number of nodes on level j-1; each such node has at least one parent on the level below.)
+%F A402464 T(n,0) = 1.
+%F A402464 T(n,1) = Sum_{m=1..n-1} binomial(n,m)*((m^3+5*m)/6)^(n-m).
+%F A402464 T(n,n-1) = n!*Product_{j=0..n-2} A000124(j), where A000124(j) = j*(j+1)/2 + 1.
+%F A402464 Sum_{k=0..n-1} T(n,k) = A397712(n).
+%e A402464 Triangle begins:
+%e A402464   1;
+%e A402464   1, 2;
+%e A402464   1, 12, 12;
+%e A402464   1, 86, 264, 192;
+%e A402464   1, 835, 6890, 12120, 6720;
+%e A402464   1, 11171, 247590, 832380, 1021680, 443520;
+%e A402464 T(5,1) = 835: of the 840 acyclic digraphs on 5 nodes whose longest path has one arc, 5 have a node with in-degree 4.
+%o A402464 (Python)
+%o A402464 from math import comb
+%o A402464 def row(n, d=3):  # d = bound on the in-degree; returns T(n, 0), ..., T(n, n-1)
+%o A402464     F = lambda p, q: sum(comb(p+q, i) - comb(q, i) for i in range(1, d+1))
+%o A402464     h = {(m, m, 0): comb(n, m) for m in range(1, n+1)}  # (nodes placed, size of last level, path length)
+%o A402464     for u in range(1, n):
+%o A402464         for p in range(1, u+1):
+%o A402464             for r in range(u):
+%o A402464                 w = h.get((u, p, r), 0)
+%o A402464                 if w:
+%o A402464                     for m in range(1, n-u+1):
+%o A402464                         key = (u+m, m, r+1)
+%o A402464                         h[key] = h.get(key, 0) + w*comb(n-u, m)*F(p, u-p)**m
+%o A402464     return [sum(h.get((n, p, r), 0) for p in range(1, n+1)) for r in range(n)]
+%o A402464 print([x for n in range(1, 9) for x in row(n)])
+%Y A402464 Row sums give A397712.
+%Y A402464 Cf. A402234 (no bound on the in-degree), A402235 (in-degree at most 2).
+%Y A402464 Cf. A000124.
+%Y A402464 Cf. A395247 (by maximum in-degree).
+%K A402464 nonn,tabl,new
+%O A402464 1,3
+%A A402464 _Tyler Satchel Orden_, Nov 21 2026

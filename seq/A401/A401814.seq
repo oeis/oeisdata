@@ -1,0 +1,72 @@
+%I A401814 #27 Nov 30 2026 13:34:28
+%S A401814 18,30,30,60,2112,72,72,138,150,108,282,198,1092,1998,180,228,192,192,
+%T A401814 192,198,282,348,462,270,312,2268,270,570,4932,570,348,348,432,600,
+%U A401814 1452,420,420,828,462,660,51972,1020,522,90618,462,1050,1062,522,882,1278
+%N A401814 Larger twin-prime center n_2 for the n-th column width k in which a strict double twin-prime eye exists, selected based on the smallest n_1.
+%C A401814 A "k-column grid" is formed by writing the positive integers row by row, with exactly k integers per row. Thus, the vertical neighbors of an integer n are n-k and n+k, and the horizontal neighbors are n-1 and n+1.
+%C A401814 A strict "double twin-prime eye" is formed when two twin-prime centers n_1 and n_2 (where n +/- 1 are prime) are diagonally adjacent in a k-column grid, such that both centers are completely surrounded by primes in all four directions.
+%C A401814 Let k_n be the sequence of valid column widths for which such a prime constellation exists, ordered in increasing magnitude. For each k_n, there might be multiple valid pairs (n_1, n_2). This sequence lists the corresponding n_2 for the pair that has the smallest valid n_1.
+%C A401814 If the smallest n_1 yields two valid eyes (i.e., both n_1 + k_n - 1 and n_1 + k_n + 1 form valid centers), the smaller of the two n_2 values is chosen.
+%C A401814 The same n_2 can appear multiple times. For instance, n_2 = 72 appears twice because it forms valid eyes for both k = 29 and k = 31 with the same minimal n_1 = 42.
+%C A401814 By modular covering arguments, valid column widths generally must be congruent to 1, 5, 11, 19, 25, or 29 modulo 30. The term k=13 is an exceptional case where n_1 - k = 5. The next such exception occurs at k=1273 (with n_1=1278 and n_2=2550). By the Hardy-Littlewood k-tuple conjecture, infinitely many such exceptions are expected. Therefore, the following search bound is strictly necessary.
+%C A401814 All terms have been verified for twin-prime centers up to n_1 < 10^5.
+%e A401814 The first few column widths k and their corresponding centers (n_1, n_2) are:
+%e A401814   k:    5, 11, 13, 19,  25,  29, ...
+%e A401814   n_1: 12, 18, 18, 42, 2088, 42, ...
+%e A401814   n_2: 18, 30, 30, 60, 2112, 72, ...
+%e A401814 This sequence lists the n_2 values.
+%e A401814 For k=5, the larger center n_2=18 forms the double eye with n_1=12 (sharing the primes 13 and 17):
+%e A401814     ...  7 ...
+%e A401814     11 [12] 13 ...
+%e A401814     ... 17 [18] 19 ...
+%e A401814         ... 23 ...
+%e A401814 For k=11, the integers are filled row by row with 11 numbers per row:
+%e A401814    1   2   3   4   5   6   7   8   9  10  11
+%e A401814   12  13  14  15  16  17 [18] 19  20  21  22
+%e A401814   23  24  25  26  27  28  29 [30] 31  32  33
+%e A401814   34  35  36  37  38  39  40  41  42  43  44
+%e A401814 Here, the larger center n_2=30 forms the double eye with the minimal n_1=18 (sharing the primes 19 and 29):
+%e A401814    ...  7 ...
+%e A401814    17 [18] 19 ...
+%e A401814    ... 29 [30] 31 ...
+%e A401814        ... 41 ...
+%e A401814 For k = 13, the same n_1 forms a double eye in the other direction, yielding the same n_2 = 30 (sharing the primes 17 and 31):
+%e A401814        ...  5 ...
+%e A401814    ... 17 [18] 19 ...
+%e A401814    29 [30] 31 ...
+%e A401814    ... 43 ...
+%e A401814 For k=25, the minimal n_1 is 2088, yielding n_2 = 2112.
+%e A401814 For k=29 and k=31, the minimal n_1 is 42, yielding the same n_2 = 72.
+%o A401814 (Python)
+%o A401814 def aupto(limit):
+%o A401814     max_val = limit * 3 + 10
+%o A401814     is_p = [True] * max_val
+%o A401814     is_p[0] = is_p[1] = False
+%o A401814     for i in range(2, int(max_val**0.5) + 1):
+%o A401814         if is_p[i]:
+%o A401814             for j in range(i*i, max_val, i):
+%o A401814                 is_p[j] = False
+%o A401814     min_n1_for_k = {}
+%o A401814     for n1 in range(4, limit):
+%o A401814         if n1 % 2 != 0 or not (is_p[n1-1] and is_p[n1+1]):
+%o A401814             continue
+%o A401814         for k in range(3, n1, 2):
+%o A401814             if k % 3 == 0:
+%o A401814                 continue
+%o A401814             if is_p[n1-k] and is_p[n1+k]:
+%o A401814                 valid_n2s = []
+%o A401814                 n2_a = n1 + k + 1
+%o A401814                 n2_b = n1 + k - 1
+%o A401814                 if is_p[n2_a-1] and is_p[n2_a+1] and is_p[n2_a-k] and is_p[n2_a+k]:
+%o A401814                     valid_n2s.append(n2_a)
+%o A401814                 if is_p[n2_b-1] and is_p[n2_b+1] and is_p[n2_b-k] and is_p[n2_b+k]:
+%o A401814                     valid_n2s.append(n2_b)
+%o A401814                 if valid_n2s:
+%o A401814                     if k not in min_n1_for_k or n1 < min_n1_for_k[k][0]:
+%o A401814                         min_n1_for_k[k] = (n1, min(valid_n2s))
+%o A401814     return [min_n1_for_k[k][1] for k in sorted(min_n1_for_k.keys())]
+%o A401814 print(aupto(100000))
+%Y A401814 Cf. A014574, A007775, A401812, A401813.
+%K A401814 nonn,new
+%O A401814 1,1
+%A A401814 _Li Jingtao_, Nov 06 2026
