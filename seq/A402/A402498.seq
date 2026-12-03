@@ -1,0 +1,86 @@
+%I A402498 #11 Dec 02 2026 20:54:28
+%S A402498 1,2,5,12,24,47,93,169,304,542,932,1580,2660,4377,7130,11522,18354,
+%T A402498 28978,45441,70509,108620,166297,252584,381272,572437,853949,1267194,
+%U A402498 1871450,2749236,4020163,5853837,8485443,12250441,17619290,25242019,36032744,51262403
+%N A402498 Number of S_4-symmetric unrestricted 4-dimensional vector partitions of (n, n, n, n).
+%C A402498 Counts 4-dimensional vector partitions of (n, n, n, n) into parts with nonnegative integer components (not all zero) that are invariant under all 24 coordinate permutations of the symmetric group S_4.
+%C A402498 Equivalently, the number of factorizations of (p*q*r*s)^n into factors > 1 invariant under any permutation of the four distinct primes {p, q, r, s}.
+%C A402498 This sequence forms the 4-dimensional (S_4) analog in the symmetric vector partition hierarchy: the 1-dimensional analog is A000041, the 2-dimensional (S_2) analog is A005986 (the Euler transform of 1 + ceil(n/2)), and the 3-dimensional (S_3) analog is A400544.
+%C A402498 Every symmetric vector partition is a multiset union of complete S_4 coordinate-permutation orbits. For an orbit of size k whose elements each have coordinate sum s = x + y + z + w, the orbit sum is (k*s/4, k*s/4, k*s/4, k*s/4). An orbit has weight w if k*s/4 = w. The number of available orbits of weight w is given by c(w) = A402434(w).
+%C A402498 The generating function is the Euler transform of c(w).
+%C A402498 In contrast to A144677, which restricts parts to binary vectors in {0, 1}^4 (squarefree factors of p*q*r*s), this sequence allows unrestricted nonnegative integer components.
+%D A402498 P. A. MacMahon, Combinatory Analysis, Cambridge Univ. Press, London and New York, Vol. 2, 1916.
+%H A402498 Jishnu Babu Ranitha, <a href="/A402498/b402498.txt">Table of n, a(n) for n = 0..10000</a>
+%F A402498 G.f.: Product_{w>=1} 1 / (1 - x^w)^c(w), where c(w) is the number of S_4-orbits of nonzero vectors in (nonnegative integers)^4 with orbit sum (w, w, w, w) (A402434).
+%F A402498 a(n) = (1/n) * Sum_{k=1..n} b(k) * a(n - k) for n >= 1 with a(0) = 1, where b(k) = Sum_{d|k} d * c(d) and where c(w) = 2 + floor(w/3) - [4|w] + (floor((w/3 + 1)/2) if 3|w else 0) + c_12(w) + c_24(w), where [ ] is the Iverson bracket; with c_12(w) = (k + 1)*h - k*(k + 1)/2 - floor(m/3) - [4 does not divide m] if w = 3*m (where k = floor(m/2) and h = floor((m + 1)/2)), and 0 otherwise; and with c_24(w) = A001400(w/6 - 6) if 6|w and w >= 36, and 0 otherwise.
+%e A402498 a(0) = 1: the empty partition.
+%e A402498 a(1) = 2: the c(1) = 2 weight-1 orbits:
+%e A402498   Orbit A = {p*q*r*s} (size 1);
+%e A402498   Orbit B = {p, q, r, s} (size 4).
+%e A402498   Factorizations: {p*q*r*s} and {p, q, r, s}.
+%e A402498 a(2) = 5:
+%e A402498   From combining weight-1 orbits (weight 1 + 1):
+%e A402498     2*A: {p*q*r*s, p*q*r*s};
+%e A402498     A + B: {p*q*r*s, p, q, r, s};
+%e A402498     2*B: {p, p, q, q, r, r, s, s};
+%e A402498   From the c(2) = 2 single weight-2 orbits:
+%e A402498     Orbit E = {p^2*q^2*r^2*s^2} (size 1, vector (2,2,2,2));
+%e A402498     Orbit F = {p^2, q^2, r^2, s^2} (size 4, orbit of (2,0,0,0)).
+%e A402498   (Note: In A144677 only the 3 squarefree factorizations 2*A, A+B, and 2*B appear; E and F are excluded).
+%e A402498 a(3) = 12:
+%e A402498   From 1 + 1 + 1: 3*A, 2*A + B, A + 2*B, 3*B (4 factorizations);
+%e A402498   From 2 + 1: A + E, B + E, A + F, B + F (4 factorizations);
+%e A402498   From single weight-3 orbits: c(3) = 4 orbits (4 factorizations):
+%e A402498     Orbit G = {p^3*q^3*r^3*s^3} (size 1);
+%e A402498     Orbit H = {p^3, q^3, r^3, s^3} (size 4);
+%e A402498     Orbit C = {p*q*r, p*q*s, p*r*s, q*r*s} (size 4);
+%e A402498     Orbit D = {p*q, p*r, p*s, q*r, q*s, r*s} (size 6).
+%e A402498   Total: 4 + 4 + 4 = 12.
+%t A402498 c[w_] := Module[{ans, m, k, h, target, x},
+%t A402498   ans = 2 + Floor[w/3] - Boole[Divisible[w, 4]];
+%t A402498   If[Divisible[w, 3],
+%t A402498     m = w/3;
+%t A402498     k = Floor[m/2]; h = Floor[(m + 1)/2];
+%t A402498     ans += h + (k + 1)*h - k*(k + 1)/2 - (Floor[m/3] + Boole[!Divisible[m, 4]]);
+%t A402498   ];
+%t A402498   If[Divisible[w, 6] && w >= 36,
+%t A402498     target = w/6 - 6;
+%t A402498     ans += SeriesCoefficient[1/((1 - x)*(1 - x^2)*(1 - x^3)*(1 - x^4)), {x, 0, target}];
+%t A402498   ];
+%t A402498   ans
+%t A402498 ];
+%t A402498 CoefficientList[Series[Product[1/(1 - x^w)^c[w], {w, 1, 36}], {x, 0, 36}], x]
+%o A402498 (Python)
+%o A402498 def c(w):
+%o A402498     ans = 2 + w // 3 - (1 if w % 4 == 0 else 0)
+%o A402498     if w % 3 == 0:
+%o A402498         m = w // 3
+%o A402498         k, h = m // 2, (m + 1) // 2
+%o A402498         ans += h + (k + 1) * h - k * (k + 1) // 2 - (m // 3 + (1 if m % 4 != 0 else 0))
+%o A402498     if w % 6 == 0 and w >= 36:
+%o A402498         target = w // 6 - 6
+%o A402498         dp = [1] + [0] * target
+%o A402498         for part in (1, 2, 3, 4):
+%o A402498             for i in range(part, target + 1):
+%o A402498                 dp[i] += dp[i - part]
+%o A402498         ans += dp[target]
+%o A402498     return ans
+%o A402498 def lista(limit):
+%o A402498     a = [1] + [0] * limit
+%o A402498     for w in range(1, limit + 1):
+%o A402498         cw = c(w)
+%o A402498         for _ in range(cw):
+%o A402498             for i in range(w, limit + 1):
+%o A402498                 a[i] += a[i - w]
+%o A402498     return a
+%o A402498 print(lista(36))
+%Y A402498 Cf. A000041 (1D analog: S_1-symmetric).
+%Y A402498 Cf. A005986 (2D analog: S_2-symmetric).
+%Y A402498 Cf. A400544 (3D analog: S_3-symmetric).
+%Y A402498 Cf. A402434 (orbit generator counts c(w)).
+%Y A402498 Cf. A144677 (4D S_4-symmetric squarefree counterpart).
+%Y A402498 Cf. A397811 (unrestricted 4D vector partitions without symmetry).
+%Y A402498 Cf. A001055 (multiplicative partitions).
+%K A402498 nonn,easy,new
+%O A402498 0,2
+%A A402498 _Jishnu Babu Ranitha_, Nov 19 2026
