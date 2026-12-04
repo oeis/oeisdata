@@ -1,5 +1,7 @@
-%I A402657 #9 Nov 22 2026 09:59:45
-%S A402657 1,6,30,294,2263,31579,333719,5560499,79559303,1481486670,25328894911
+%I A402657 #13 Dec 03 2026 15:15:49
+%S A402657 1,6,30,294,2263,31579,333719,5560499,79559303,1481486670,25328894911,
+%T A402657 556185539633,10917425194188,260523318894904,5976336218659988,
+%U A402657 155834482337099433,3934455775269810194,112611826378097335196
 %N A402657 Number of ways to tile an n X n square with rectangles of integer side lengths so that both the widths and the heights weakly decrease from left to right along every row and from bottom to top along every column.
 %e A402657 For n = 2 the a(2) = 6 tilings are:
 %e A402657   +---+---+  +---+---+  +---+---+  +---+---+  +---+---+  +---+---+
@@ -7,7 +9,36 @@
 %e A402657   +       +  +   +   +  +---+---+  +---+---+  +   +---+  +---+---+
 %e A402657   |       |  |   |   |  |       |  |       |  |   |   |  |   |   |
 %e A402657   +---+---+, +---+---+, +---+---+, +---+---+, +---+---+, +---+---+.
+%o A402657 (Python)
+%o A402657 # brute force from the definition; a(8) takes a few minutes
+%o A402657 def A402657(n):
+%o A402657     W = [[0]*n for _ in range(n)]  # W[y][x], H[y][x]: width and height of the rectangle covering cell (x, y), 0 if not yet covered; y = 0 is the bottom row
+%o A402657     H = [[0]*n for _ in range(n)]
+%o A402657     def fits(x, y, w, h):
+%o A402657         for j in range(y, y+h):
+%o A402657             if x and W[j][x-1] and (W[j][x-1] < w or H[j][x-1] < h): return False
+%o A402657             if x+w < n and (W[j][x+w] > w or H[j][x+w] > h): return False
+%o A402657         return y == 0 or all(W[y-1][i] >= w and H[y-1][i] >= h for i in range(x, x+w))
+%o A402657     def count(x, y):  # (x, y): lowest, then leftmost, cell that may still be uncovered
+%o A402657         while y < n and W[y][x]:
+%o A402657             x += 1
+%o A402657             if x == n: x, y = 0, y+1
+%o A402657         if y == n: return 1
+%o A402657         c, w = 0, 1
+%o A402657         while x+w <= n and not W[y][x+w-1]:
+%o A402657             for h in range(1, n-y+1):
+%o A402657                 if fits(x, y, w, h):
+%o A402657                     for j in range(y, y+h):
+%o A402657                         for i in range(x, x+w): W[j][i], H[j][i] = w, h
+%o A402657                     c += count(x, y)
+%o A402657                     for j in range(y, y+h):
+%o A402657                         for i in range(x, x+w): W[j][i] = H[j][i] = 0
+%o A402657             w += 1
+%o A402657         return c
+%o A402657     return count(0, 0)
+%o A402657 print([A402657(n) for n in range(1, 8)]) # _Jeff Sponaugle_, Dec 02 2026
 %Y A402657 Cf. A182275, A401435, A402607.
 %K A402657 nonn,more,new
 %O A402657 1,2
 %A A402657 _Seiichi Manyama_, Nov 22 2026
+%E A402657 a(12)-a(18) from _Jeff Sponaugle_, Dec 03 2026
