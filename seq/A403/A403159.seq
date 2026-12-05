@@ -1,0 +1,44 @@
+%I A403159 #11 Dec 05 2026 00:22:54
+%S A403159 1,2,4,17,36,106,204,593,1113,2915,4876,11960,20183,45366,72080,
+%T A403159 160847,249931,523010,783118,1616390,2369159,4742170,6727802,13159118
+%N A403159 Number of strict knapsack 2-dimensional vector partitions of (n, n).
+%C A403159 A strict 2-dimensional vector partition of (n, n) is a set S of nonzero integer pairs (i, j) with i, j >= 0 summing to (n, n).
+%C A403159 Such a partition is called "strict knapsack" if all 2^|S| subsets of S have pairwise distinct coordinate sums. (Unlike A108917 and A292886, which permit repeated parts as long as distinct submultisets have unique sums/products, here parts must be strictly distinct, as in A275972.)
+%C A403159 Equivalently, the number of factorizations of (p*q)^n into strictly distinct factors > 1 such that every subset of factors has a unique product, for any two distinct primes p and q (the (p*q)^n case of A323091).
+%C A403159 This sequence is the 2-dimensional vector analog of A275972 (strict knapsack integer partitions), and the unrestricted counterpart of A396565 (which excludes the elementary basis vectors (1, 0) and (0, 1) under the same strict knapsack convention).
+%C A403159 Any strict knapsack partition of (n, n) into k parts has 2^k distinct subset sums contained in {0, ..., n}^2, so k <= floor(2*log_2(n+1)).
+%C A403159 Coarsening a strict knapsack partition by partitioning its parts into disjoint nonempty blocks and summing each block yields another strict knapsack partition.
+%C A403159 For all n >= 0, A396565(n) <= a(n) <= A219554(n), where A219554 counts all strictly distinct 2D vector partitions of (n, n). Equality a(n) = A219554(n) holds for n = 0, 1, 3, whereas a(2) = 4 < 5 = A219554(2) and a(n) < A219554(n) for all n >= 4 (since {(1, 1), (1, 0), (0, 1), (n-2, n-2)} is strictly distinct for n >= 4 but repeats the subset sum (1, 1) = (1, 0) + (0, 1)).
+%D A403159 P. A. MacMahon, Combinatory Analysis, Cambridge Univ. Press, London and New York, Vol. 2, 1916.
+%H A403159 R. Ehrenborg and M. A. Readdy, <a href="https://arxiv.org/abs/1009.3976">The Möbius function of partitions with restricted block sizes</a>, arXiv:1009.3976 [math.CO], 2010.
+%H A403159 Jishnu Babu Ranitha, <a href="/A403159/a403159_1.txt">Python program</a>
+%e A403159 a(0) = 1: the empty partition.
+%e A403159 a(1) = 2: both {(1,1)} and {(1,0), (0,1)} have distinct subset sums.
+%e A403159 a(2) = 4: the valid partitions are: {(2,2)}, {(2,0), (0,2)}, {(2,1), (0,1)}, and {(1,2), (1,0)}.
+%e A403159 (Note: {(1,1), (1,0), (0,1)} is excluded because (1,0) + (0,1) = (1,1), repeating the subset sum (1,1), and {(1,1), (1,1)} is excluded because parts must be strictly distinct.)
+%e A403159 a(3) = 17: includes {(3,3)}, 7 two-part partitions, 8 three-part partitions, and the 4-part partition {(1,0), (0,1), (2,0), (0,2)}. All A219554(3) = 17 strictly distinct 2D partitions of (3, 3) are strict knapsack.
+%t A403159 ClearAll[a];
+%t A403159 a[0] = 1;
+%t A403159 a[n_Integer?Positive] := Module[{M = n + 1, maxK, parts, partsX, partsY, shifts, nParts, count = 0, dfs},
+%t A403159   maxK = Floor[2*Log2[n + 1]];
+%t A403159   parts = SortBy[Select[Tuples[Range[0, n], 2], #[[1]] + #[[2]] >= 1 &], {-#[[1]] - #[[2]] &, -#[[1]] &}];
+%t A403159   partsX = parts[[All, 1]];
+%t A403159   partsY = parts[[All, 2]];
+%t A403159   shifts = partsX*M + partsY;
+%t A403159   nParts = Length[parts];
+%t A403159   dfs[idx_, rx_, ry_, depth_, mask_] :=
+%t A403159     If[rx == 0 && ry == 0, count++,
+%t A403159       If[depth < maxK,
+%t A403159         Do[
+%t A403159           With[{vx = partsX[[i]], vy = partsY[[i]], sh = shifts[[i]]},
+%t A403159             If[vx <= rx && vy <= ry && BitAnd[mask, BitShiftLeft[mask, sh]] == 0,
+%t A403159               dfs[i + 1, rx - vx, ry - vy, depth + 1, BitOr[mask, BitShiftLeft[mask, sh]]]]],
+%t A403159           {i, idx, nParts}]]];
+%t A403159   dfs[1, n, n, 0, 1];
+%t A403159   count
+%t A403159 ];
+%t A403159 Table[a[n], {n, 0, 23}]
+%Y A403159 Cf. A002774, A108917, A219554, A275972, A292886, A323091, A396565, A397646, A398329.
+%K A403159 nonn,hard,more,new
+%O A403159 0,2
+%A A403159 _Jishnu Babu Ranitha_, Dec 03 2026

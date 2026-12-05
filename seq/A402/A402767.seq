@@ -1,0 +1,50 @@
+%I A402767 #13 Dec 04 2026 22:36:42
+%S A402767 1,8,1,42,9,1,184,52,10,1,731,247,63,11,1,2736,1053,322,75,12,1,9844,
+%T A402767 4198,1463,410,88,13,1,34448,16000,6172,1975,512,102,14,1,118101,
+%U A402767 59058,24758,8775,2604,629,117,15,1,398584,212833,95772,36880,12140,3366,762,133,16,1
+%N A402767 Riordan array (1/(1 - 4*x + 3*x^2)^2, x*(1 - 3*x + x^2)/(1 - 4*x + 3*x^2)).
+%C A402767 T(n, k) is the number of Dyck paths of height exactly 5, semilength n+5 (n >= 0) and k+1 peaks at level 5 (k >= 0). By a Dyck massif of altitude 5, we mean a Dyck path of height exactly 5, while its peaks at height 5 are the summits.
+%H A402767 M. Bousquet-Mélou, <a href="https://www.mat.univie.ac.at/~slc/wpapers/s57bousquet.html">Discrete excursions</a>, Sém. Lothar. Combin., 57:B57d, 2008.
+%F A402767 G.f.: G(x, y) = 1/((1 - 4*x + 3*x^2)*(1 - 4*x + 3*x^2 - x*y + 3*x^2*y - x^3*y)).
+%e A402767 Triangle T(n, k) begins:
+%e A402767       1;
+%e A402767       8,     1;
+%e A402767      42,     9,    1;
+%e A402767     184,    52,   10,    1;
+%e A402767     731,   247,   63,   11,   1;
+%e A402767    2736,  1053,  322,   75,  12,   1;
+%e A402767    9844,  4198, 1463,  410,  88,  13,  1;
+%e A402767   34448, 16000, 6172, 1975, 512, 102, 14, 1;
+%e A402767   ...
+%e A402767 T(2, 1) = 9 since there are 9 Dyck massifs of altitude 5, semilength 7 and 2 summits:
+%e A402767      UUUU(UD)(UD)DDDDUD,     UDUUUU(UD)(UD)DDDD,     UUUU(UD)DU(UD)DDDD.
+%e A402767      UUUU(UD)(UD)DDDUDD,     UUDUUU(UD)(UD)DDDD,
+%e A402767      UUUU(UD)(UD)DDUDDD,     UUUDUU(UD)(UD)DDDD,
+%e A402767      UUUU(UD)(UD)DUDDDD,     UUUUDU(UD)(UD)DDDD,
+%p A402767 b:= proc(x, y, t) option remember; expand(`if`(y>x or y<0, 0,
+%p A402767      `if`(x=0, t, b(x-1, y-1, `if`(y=5, 1, t))*`if`(y=5, z, 1)+
+%p A402767      `if`(y<5, b(x-1, y+1, t), 0))))
+%p A402767     end:
+%p A402767 T:= (n, k)-> coeff(b(2*n+10, 0$2), z, k+1):
+%p A402767 seq(seq(T(n, k), k=0..n), n=0..9);  # _Alois P. Heinz_, Nov 27 2026
+%o A402767 (Python)
+%o A402767 import sympy as sym
+%o A402767 x = sym.symbols('x')
+%o A402767 def generate_matrix(k_range, n_range):
+%o A402767    N = max(max(k_range), max(n_range)) + 1
+%o A402767    elements = []
+%o A402767    for k in k_range:
+%o A402767       series = sym.series((1/(1-4*x+3*x**2)**2)*((x*(1-3*x+x**2))/(1-4*x+3*x**2))**k, x, n=N)
+%o A402767       elements.append([series.coeff(x, n) for n in n_range])
+%o A402767    mat = sym.ImmutableDenseMatrix(elements).T
+%o A402767    return mat
+%o A402767 n = 11
+%o A402767 riordan = generate_matrix(range(n), range(n))
+%o A402767 for i in range(riordan.rows):
+%o A402767    print(riordan.row(i)[:i+1])
+%Y A402767 Column k=0 gives A212337.
+%Y A402767 Row sums give A289418(n+5).
+%Y A402767 Main diagonal is A000012.
+%K A402767 nonn,tabl,new
+%O A402767 0,2
+%A A402767 _Narciso Gonzaga, Jr._, Nov 26 2026
