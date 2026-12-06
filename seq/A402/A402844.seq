@@ -1,0 +1,53 @@
+%I A402844 #11 Dec 05 2026 14:24:32
+%S A402844 1,12,45,112,225,444,637,960,1449,1900,2541,3504,4225,5292,7245,7936,
+%T A402844 9537,11772,13357,15600,18585,20812,23805,27840,30625,34476,39501,
+%U A402844 43120,47937,55260,58621,64512,72105,77452,84525,93744,99937,108300,118989,126400,136161
+%N A402844 Number of squares bounded by the sides and diagonals of a regular 4n-gon.
+%C A402844 Same convention as A238822 (triangles in the 3n-gon) and A401089 (pentagons in the 5n-gon): a square is counted when each of its 4 sides lies on a side or a diagonal of the polygon.
+%C A402844 Any two chords of a regular m-gon make an angle that is a multiple of Pi/m, and adjacent sides of a square make an angle of Pi/2, so m must be even. If m == 2 (mod 4), there is no square. Let h0, h1, h2, h3, in cyclic order, be the signed distances from the center to the lines of the 4 sides, measured along the outward normals, so that opposite sides give h0 + h2 = h1 + h3 (both sums equal the side length). If a side lies on the chord {i, j} and e = j - i, then, for circumradius 1, its h is +-cos(Pi*e/m). When m == 2 (mod 4), adjacent sides of the square come from chords with e of opposite parities. The automorphism z -> z^(m+1) of Q(exp(I*Pi/m)) sends exp(I*Pi/m) to -exp(I*Pi/m), so it changes the sign of cos(Pi*e/m) for e odd and keeps it for e even. It therefore flips the signs of one pair of opposite sides and not of the other, which gives h0 + h2 = -(h1 + h3). Together with h0 + h2 = h1 + h3, this forces h0 + h2 = 0, which is impossible.
+%C A402844 The formula needs corrections when 4n is divisible by 12 and again when it is divisible by 60; 12 and 60 are among the moduli that get extra terms in Poonen and Rubinstein's formula for the number of intersection points of the diagonals (A006561).
+%H A402844 Pietro Tiaraju Giavarina dos Santos, <a href="/A402844/b402844.txt">Table of n, a(n) for n = 1..60</a>
+%H A402844 Bjorn Poonen and Michael Rubinstein, <a href="https://arxiv.org/abs/math/9508209">The number of intersection points made by the diagonals of a regular polygon</a>, arXiv:math/9508209 [math.MG], 1995-2006; SIAM J. Discrete Math. 11 (1998), 135-156.
+%F A402844 Conjecture: a(n) = n^2*(2*n-1) + c(n) + d(n), where c(n) = 0 if 3 does not divide n, c(n) = 4*n*(n-3)/3 if n is an odd multiple of 3, c(n) = 4*n^2/3 if 6 divides n; and d(n) = 32*n if 15 divides n, otherwise 0. Checked for n <= 60.
+%e A402844 a(1) = 1: the square itself (its two diagonals cross at the center and do not form another square).
+%e A402844 a(2) = 12: in the regular octagon (vertices 0..7, circumradius 1) there are:
+%e A402844  2 squares on alternate vertices (0,2,4,6 and 1,3,5,7), with side sqrt(2);
+%e A402844  2 smaller concentric squares formed by the chords (i, i+3), with side 2*cos(3*Pi/8);
+%e A402844  8 off-center squares with side sqrt(2)/2, each bounded by two perpendicular diameters and two diagonals (i, i+2) (e.g., the square bounded by the diameters (0,4) and (2,6) and the diagonals (1,3) and (7,1), with a corner at vertex 1).
+%e A402844 Total: 2 + 2 + 8 = 12.
+%o A402844 (Python)
+%o A402844 import numpy as np
+%o A402844 from bisect import bisect_left
+%o A402844 from math import pi, cos
+%o A402844 def a(n):
+%o A402844     m = 4*n
+%o A402844     off = [[] for _ in range(2*m)]  # off[t]: offsets h of the chord lines u.x = h, u at angle pi*t/m
+%o A402844     for i in range(m):
+%o A402844         for j in range(i+1, m):
+%o A402844             h = cos(pi*(j-i)/m)
+%o A402844             off[(i+j) % (2*m)].append(h)
+%o A402844             off[(i+j+m) % (2*m)].append(-h)
+%o A402844     off = [sorted(o) for o in off]
+%o A402844     def on(h, o):  # is h (numerically) one of the offsets in o?
+%o A402844         p = bisect_left(o, h)
+%o A402844         return any(abs(o[q]-h) < 1e-9 for q in (p-1, p) if 0 <= q < len(o))
+%o A402844     W = np.exp(1j*pi*(2*np.arange(m)+1)/m)  # outward normals of the sides of the 4n-gon
+%o A402844     cnt = 0
+%o A402844     for t in range(2*n):  # the square's outward normals point at pi*(t + 2*n*q)/m, q = 0..3
+%o A402844         T = [(t + 2*n*q) % (2*m) for q in range(4)]
+%o A402844         u0, u1 = np.exp(1j*pi*T[0]/m), np.exp(1j*pi*T[1]/m)
+%o A402844         for h0 in off[T[0]]:
+%o A402844             for h2 in off[T[2]]:
+%o A402844                 r = (h0 + h2)/2  # half the side length
+%o A402844                 if r < 1e-9: continue
+%o A402844                 for h1 in off[T[1]]:
+%o A402844                     if not on(h0 + h2 - h1, off[T[3]]): continue  # fourth side on a chord
+%o A402844                     c = (h0 - r)*u0 + (h1 - r)*u1  # center
+%o A402844                     V = [c + r*(x + y) for x, y in ((u0, u1), (u1, -u0), (-u0, -u1), (-u1, u0))]
+%o A402844                     if all((v*np.conj(W)).real.max() <= cos(pi/m) + 1e-9 for v in V): cnt += 1
+%o A402844     return cnt
+%o A402844 print([a(n) for n in range(1, 11)])
+%Y A402844 Cf. A006561, A015237, A238822, A401089.
+%K A402844 nonn,new
+%O A402844 1,2
+%A A402844 _Pietro Tiaraju Giavarina dos Santos_, Nov 27 2026
