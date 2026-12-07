@@ -1,0 +1,56 @@
+%I A402733 #7 Dec 06 2026 20:40:43
+%S A402733 2,8,11,49,137,185,462,2962,7452,8782,6424,99640,554950,982070,
+%T A402733 1067825,129425,4882180,66029917,213365427,299380027,312510571,
+%U A402733 3731508,336500148,11541823368,78287488144,169675040344,207448216176,212133402500
+%N A402733 Triangle read by rows: T(n,k) is the number of equivalence classes of directed acyclic graphs on n labeled nodes, where two graphs are equivalent if they have the same d-separation statements with conditioning sets of size at most k; n >= 2, 0 <= k <= n-2.
+%C A402733 In causal inference on n named variables (Koller and Friedman, 2009; Pearl, 2009; Spirtes, Glymour and Scheines, 2000), an equivalence class is a set of causal DAGs that cannot be distinguished by conditional independence tests adjusting for at most k covariates. T(n,k) is the number of distinguishable classes under that constraint.
+%C A402733 Column k = 0 gives A046165 (marginal associations only, with no covariate adjustment). The right edge T(n,n-2) gives A007984 (ordinary Markov equivalence, where all conditioning sets are allowed).
+%C A402733 Every row is strictly increasing (T(n,k) < T(n,k+1) for 0 <= k <= n-3): take a complete DAG on k+1 nodes w_1, ..., w_{k+1}, add edges from each w_i to both u and v, and leave any remaining nodes isolated. With and without the edge u -> v, the two DAGs agree on all conditioning sets of size at most k, but differ once S contains all k+1 of the w_i.
+%C A402733 Computed from the definition in two ways: enumerating all labeled DAGs (A003024) for n <= 7, and generating all unlabeled DAGs (A003087) with nauty for n <= 8, canonicalizing each d-separation set, and summing n!/|Aut| over distinct classes. Both agree for n <= 7.
+%D A402733 D. Koller and N. Friedman, Probabilistic Graphical Models: Principles and Techniques, MIT Press, 2009.
+%D A402733 J. Pearl, Causality: Models, Reasoning, and Inference, 2nd ed., Cambridge Univ. Press, 2009.
+%D A402733 P. Spirtes, C. Glymour and R. Scheines, Causation, Prediction, and Search, 2nd ed., MIT Press, 2000.
+%H A402733 Ming-Chih Kao, <a href="https://doi.org/10.5281/zenodo.24544724">Source code and data</a>, Zenodo, 2026.
+%e A402733 Triangle begins:
+%e A402733   n\k |       0          1            2            3             4             5             6
+%e A402733   ----+--------------------------------------------------------------------------------------------
+%e A402733    2  |       2;
+%e A402733    3  |       8,        11;
+%e A402733    4  |      49,       137,         185;
+%e A402733    5  |     462,      2962,        7452,        8782;
+%e A402733    6  |    6424,     99640,      554950,      982070,      1067825;
+%e A402733    7  |  129425,   4882180,    66029917,   213365427,    299380027,    312510571;
+%e A402733    8  | 3731508, 336500148, 11541823368, 78287488144, 169675040344, 207448216176, 212133402500;
+%e A402733 For n = 3, the 11 ordinary Markov equivalence classes are: the empty graph, 3 one-edge graphs, 3 colliders (such as a -> b <- c), 3 chain/fork classes, and the complete graph. At k = 0 (marginal independences only), the 3 chain/fork classes and the complete graph have no marginal independences and merge into 1 class, giving T(3,0) = 7 + 1 = 8. At k = 1 they separate again (for example, a _|_ c | {b} holds in a -> b -> c but not in the complete DAG), giving T(3,1) = 11.
+%o A402733 (Python) # Brute force from the definition (requires networkx >= 3.3).
+%o A402733 from itertools import combinations, product
+%o A402733 import networkx as nx
+%o A402733 def row(n):
+%o A402733     nodes = range(n)
+%o A402733     pairs = list(combinations(nodes, 2))
+%o A402733     tests = [
+%o A402733         (u, v, frozenset(S))
+%o A402733         for u, v in pairs
+%o A402733         for s in range(n - 1)
+%o A402733         for S in combinations((w for w in nodes if w not in (u, v)), s)
+%o A402733     ]
+%o A402733     classes = [set() for _ in range(n - 1)]
+%o A402733     for choice in product((0, 1, 2), repeat=len(pairs)):
+%o A402733         G = nx.DiGraph()
+%o A402733         G.add_nodes_from(nodes)
+%o A402733         for (u, v), d in zip(pairs, choice):
+%o A402733             if d == 1: G.add_edge(u, v)
+%o A402733             elif d == 2: G.add_edge(v, u)
+%o A402733         if not nx.is_directed_acyclic_graph(G):
+%o A402733             continue
+%o A402733         seps = [t for t in tests if nx.is_d_separator(G, {t[0]}, {t[1]}, t[2])]
+%o A402733         for k in range(n - 1):
+%o A402733             classes[k].add(frozenset(t for t in seps if len(t[2]) <= k))
+%o A402733     return [len(c) for c in classes]
+%o A402733 print([row(n) for n in range(2, 5)])  # rows n = 2..4 (use range(2, 6) for n = 5)
+%Y A402733 Column k=0 gives A046165. Right edge gives A007984.
+%Y A402733 Unlabeled version: A402734.
+%Y A402733 Cf. A003024, A368569, A402735.
+%K A402733 nonn,tabl,hard,more,new
+%O A402733 2,1
+%A A402733 _Ming-Chih Kao_, Nov 26 2026

@@ -1,16 +1,51 @@
-%I A212256 #11 Feb 15 2023 14:04:17
+%I A212256 #22 Dec 06 2026 22:39:38
 %S A212256 0,1,1,4,13,1,22,1,13,10,22,1,61,1,18,102,13,1,82,1,156,79,1,1,184,1,
 %T A212256 1,10,183,1,297,1,13,105,1,181,298,1,1,16,285,1,378,1,64,405,1,1,358,
 %U A212256 1,37,13,96,1,163,130,402,31,1,1,944
 %N A212256 Number of (w,x,y,z) with all terms in {1,...,n} and 4/w = 1/x + 1/y + 1/z + 1/n.
-%C A212256 w = harmonic mean of {x,y,z,n}.  For a guide to related sequences, see A211795.
+%C A212256 w = harmonic mean of {x,y,z,n}. For a guide to related sequences, see A211795.
+%H A212256 Sarwanjot Singh, <a href="/A212256/b212256.txt">Table of n, a(n) for n = 0..4000</a>
+%F A212256 From _Sarwanjot Singh_, Nov 30 2026: (Start)
+%F A212256 a(p) = 1 for primes p >= 5.
+%F A212256 a(m*p) = a(m) for primes p > max(4L - L/m, 3L + L/m), where L = lcm(1,...,m).
+%F A212256 a(2p) = 1 for primes p >= 11, and a(3p) = 4 for primes p >= 23.
+%F A212256 (End)
+%e A212256 For n = 3 the a(3) = 4 solutions (w,x,y,z) are (2,1,3,3), (2,3,1,3), (2,3,3,1) and (3,3,3,3). - _Sarwanjot Singh_, Nov 23 2026
 %t A212256 t = Compile[{{n, _Integer}}, Module[{s = 0},
 %t A212256 (Do[If[4/w == 1/x + 1/y + 1/z + 1/n, s = s + 1],
 %t A212256 {w, 1, #}, {x, 1, #}, {y, 1, #}, {z, 1, #}] &[n]; s)]];
-%t A212256 Map[t[#] &, Range[0, 60]]  (*  A212256 *)
-%t A212256 (* _Peter J. C. Moses_, Apr 13 2012 *)
+%t A212256 Map[t[#] &, Range[0, 60]] (* _Peter J. C. Moses_, Apr 13 2012 *)
 %o A212256 (PARI) A212256(n) = sum(w=1,n, sum(x=1,n, sum(y=1,n, sum(z=1,n, (4/w)==((1/x)+(1/y)+(1/z)+(1/n)))))); \\ (Is there any significantly faster program?) - _Antti Karttunen_, Feb 15 2023
+%o A212256 (C)
+%o A212256 /* Faster: it only checks sorted (x <= y <= z) patterns, skips values that are too small or too large, and works out z directly instead of looping over it. Each pattern is counted 6, 3 or 1 times for its orders. */
+%o A212256 #include <stdio.h>
+%o A212256 #include <stdint.h>
+%o A212256 typedef int64_t i64;
+%o A212256 i64 gcd(i64 a, i64 b) { while (b) { i64 t = a % b; a = b; b = t; } return a; }
+%o A212256 i64 a(i64 n) {
+%o A212256   i64 s = 0;
+%o A212256   for (i64 w = 1; w <= n; w++) {
+%o A212256     i64 A = 4*n - w, B = w*n; /* 4/w - 1/n = A/B */
+%o A212256     if (A <= 0) continue;
+%o A212256     i64 xlo = B/A + 1, xhi = 3*B/A; if (xhi > n) xhi = n;
+%o A212256     for (i64 x = xlo; x <= xhi; x++) {
+%o A212256       i64 num = A*x - B, den = B*x; if (num <= 0) continue;
+%o A212256       i64 g = gcd(num, den), P = num/g, Q = den/g; /* 1/y + 1/z = P/Q */
+%o A212256       i64 d = P*n - Q; if (d <= 0) continue;
+%o A212256       i64 ylo = (Q*n + d - 1)/d; if (ylo < x) ylo = x;
+%o A212256       i64 yhi = 2*Q/P; if (yhi > n) yhi = n;
+%o A212256       for (i64 y = ylo; y <= yhi; y++) {
+%o A212256         i64 t = P*y - Q; if (t <= 0 || (Q*y) % t) continue;
+%o A212256         i64 z = Q*y/t; if (z < y || z > n) continue;
+%o A212256         s += (x == y && y == z) ? 1 : (x == y || y == z) ? 3 : 6;
+%o A212256       }
+%o A212256     }
+%o A212256   }
+%o A212256   return s;
+%o A212256 }
+%o A212256 int main(void) { for (i64 n = 0; n <= 60; n++) printf("%lld, ", (long long)a(n)); return 0; }
+%o A212256 /* _Sarwanjot Singh_, Nov 20 2026 */
 %Y A212256 Cf. A211795.
-%K A212256 nonn
+%K A212256 nonn,changed
 %O A212256 0,4
 %A A212256 _Clark Kimberling_, May 15 2012

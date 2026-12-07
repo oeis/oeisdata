@@ -1,7 +1,10 @@
-%I A402145 #5 Nov 23 2026 09:30:00
-%S A402145 1,1,1,2,3,5,8,13,22,38,67,120,217,395,722,1324,2434,4485,8283,15333
+%I A402145 #13 Dec 06 2026 19:56:46
+%S A402145 1,1,1,2,3,5,8,13,22,38,67,120,217,395,722,1324,2434,4485,8283,15333,
+%T A402145 28452,52927,98705,184545,345904,649941,1224111,2310738,4371312,
+%U A402145 8286064,15736293,29937560,57047101,108867855,208047942,398086254,762600552,1462457857,2807372117,5394048560,10372882155
 %N A402145 Number of integer compositions of n that have 1-based restricted growth and whose reverse also has 1-based restricted growth.
 %C A402145 A 1-based restricted growth sequence of length j is a sequence (a_1, ..., a_j), satisfying a_1 = 1 and a_i <= 1 + max(a_1, ..., a_{i-1}) for all i = 2, 3, ..., j.
+%H A402145 Ralf Adamson, <a href="/A402145/b402145.txt">Table of n, a(n) for n = 1..250</a>
 %e A402145 The a(n) compositions for n = 1..8:
 %e A402145   (1)  (11)  (111)  (121)   (1121)   (1221)    (11221)    (12221)
 %e A402145                     (1111)  (1211)   (11121)   (12121)    (111221)
@@ -19,6 +22,26 @@
 %t A402145 comps[n_]:=Join@@Permutations/@IntegerPartitions[n];
 %t A402145 rgoQ[y_]:=y[[1]]==1&&And@@Table[y[[i]]<=1+Max@@Take[y,i-1],{i,2,Length[y]}];
 %t A402145 Table[Length[Select[comps[n],rgoQ[#]&&rgoQ[Reverse[#]]&]],{n,10}]
+%o A402145 (Python)
+%o A402145 def A402145_list(N):
+%o A402145     f = [dict() for _ in range(N + 1)]
+%o A402145     f[0][(0, 0)] = 1
+%o A402145     for s in range(N):
+%o A402145         for (m, P), cnt in f[s].items():
+%o A402145             for v in range(1, m + 2):
+%o A402145                 t = s + v
+%o A402145                 if t > N:
+%o A402145                     break
+%o A402145                 nP = P & ~(1 << v)
+%o A402145                 if v >= 2:
+%o A402145                     nP |= 1 << (v - 1)
+%o A402145                 owed = sum(u for u in range(1, m + 2) if (nP >> u) & 1)
+%o A402145                 if t + owed > N:
+%o A402145                     continue
+%o A402145                 key = (max(m, v), nP)
+%o A402145                 f[t][key] = f[t].get(key, 0) + cnt
+%o A402145     return [sum(c for (m, P), c in f[n].items() if P == 0) for n in range(1, N + 1)]
+%o A402145 print(A402145_list(41)) # _Ralf Adamson_, Nov 29 2026
 %Y A402145 The version for patterns or normal sequences appears to be A007476.
 %Y A402145 A subset of the normal compositions A107429, ranks A333217.
 %Y A402145 For just the first (or just the second) condition we have A383253.
@@ -29,6 +52,7 @@
 %Y A402145 A402140 counts normal compositions without restricted growth, ranks A402143.
 %Y A402145 A402142 counts compositions without restricted growth by length.
 %Y A402145 Cf. A008277, A047967, A055932, A098133, A171682, A402146.
-%K A402145 nonn,more,new
+%K A402145 nonn,new
 %O A402145 1,4
 %A A402145 _Gus Wiseman_, Nov 21 2026
+%E A402145 a(21)-a(41) from _Ralf Adamson_, Nov 29 2026

@@ -1,0 +1,53 @@
+%I A402976 #11 Dec 07 2026 02:12:51
+%S A402976 2,0,9,2,8,5,7,9,6,4,9,2,0,3,9,4,3,1,0,2,0,5,5,8,9,5,1,5,1,0,9,9,5,2,
+%T A402976 1,1,9,1,3,4,7,3,7,0,3,5,1,4,1,5,9,5,2,9,6,3,6,4,5,0,4,7,4,6,6,4,0,2,
+%U A402976 9,8,1,8,4,0,9,2,3,7,9,2,0,7,9,6,9,0,5,7,6,5,5,5,1,2,3,6,5,0,8,0,8
+%N A402976 Decimal expansion of the mean number of divisors of a partial quotient in the continued fraction expansion of almost every real number.
+%C A402976 The partial quotients of almost every real number follow the Gauss-Kuzmin distribution, P(a = k) = log_2(1 + 1/(k*(k+2))). This constant is the expected value of d(a) = A000005(a) under that distribution. By the ergodic theorem for the Gauss map, for almost all real x the average of d(a_i) over the first N partial quotients a_1, ..., a_N of x tends to this constant as N -> oo.
+%C A402976 The probability that a partial quotient is divisible by n is log_2(Gamma(1+2/n)/Gamma(1+1/n)^2) ~ Pi^2/(6*n^2*log(2)); for n = 2 this is log_2(4/Pi) = A340533. Summing over n gives this constant. The mean of the partial quotients themselves is infinite, but the mean number of their divisors is finite.
+%C A402976 No closed form is known. Khinchin's constant A002210 and the harmonic mean A087491 are values of the Dirichlet series Sum_{k>=1} log_2(1 + 1/(k*(k+2)))*k^(-s), whose summand is holonomic, and can be computed in subquadratic time (Johansson). Here the summand is weighted by the divisor function, which brings in the factor zeta(s)^2 seen in the Mellin-Barnes integral below, and no subquadratic algorithm is known.
+%H A402976 Fredrik Johansson, <a href="/A402976/b402976.txt">Table of n, a(n) for n = 1..1000</a>
+%H A402976 Fredrik Johansson, <a href="https://inria.hal.science/hal-05881367">Computing infinite sums of holonomic functions</a>, preprint (2026), HAL hal-05881367, Section 8.4.2.
+%F A402976 Equals Sum_{k>=1} A000005(k)*log_2(1 + 1/(k*(k+2))).
+%F A402976 Equals Sum_{n>=1} log_2(Gamma(1+2/n)/Gamma(1+1/n)^2) = Sum_{n>=1} log_2(binomial(2/n, 1/n)).
+%F A402976 Equals (log(4/3) + 2*log(9/8) + Sum_{j>=2} (-1)^j*(2^j-2)*(zeta(j)^2 - 1 - 2^(1-j))/j)/log(2).
+%F A402976 Equals (1/log(2))*Integral_{x=0..1} A000005(floor(1/x))/(1+x) dx.
+%F A402976 Equals (1/log(2))*Integral_{t=0..oo} (Sum_{n>=1} (1 - exp(-t/n))^2)/(t*(exp(t)-1)) dt.
+%F A402976 Equals (1/(2*Pi*i*log(2)))*Integral_{s=c-i*oo..c+i*oo} Pi*(2-2^s)*zeta(s)^2/(s*sin(Pi*s)) ds, for any 1 < c < 2.
+%e A402976 2.0928579649203943102055895151099521191347370351415952963645047466...
+%e A402976 For Pi = [3; 7, 15, 1, 292, 1, 1, 1, 2, ...] (A001203), which conjecturally behaves like almost every real number in this respect, the mean of d(a_i) over the first N partial quotients a_1, ..., a_N is:
+%e A402976         N    Sum d(a_i)   Mean
+%e A402976        10            21   2.1
+%e A402976       100           224   2.24
+%e A402976      1000          2106   2.106
+%e A402976      10^4         20816   2.0816
+%e A402976      10^5        209708   2.09708
+%e A402976      10^6       2092557   2.092557
+%e A402976      10^7      20930099   2.0930099
+%e A402976      10^8     209308731   2.09308731
+%e A402976 The deviations from this constant are of the expected size, at most about 1.5*sigma/sqrt(N), where sigma = 1.55... is the standard deviation of d(a) under the Gauss-Kuzmin distribution.
+%p A402976 # After Python.
+%p A402976 a := proc(d) local K, J, s, z, j, n, i, N; K := 40;
+%p A402976   J := ceil(evalf((d + 10)/log10(K/2))) + 2;
+%p A402976   Digits := d + 15 + ceil(evalf(J*log10(2)));
+%p A402976   s := add(evalf(lnGAMMA(1 + 2/n)) - 2*evalf(lnGAMMA(1 + 1/n)), n = 1..K-1);
+%p A402976   for j from 2 to J do
+%p A402976     z := evalf(Zeta(j));
+%p A402976     s := s + (-1)^j*(2^j - 2)*z*(z - add(evalf(1/i^j), i = 1..K-1))/j od;
+%p A402976   N := floor(s/evalf(ln(2))*10^(d - 1));
+%p A402976   ListTools:-Reverse(convert(N, base, 10)) end:
+%p A402976 a(101); # _Peter Luschny_, Nov 30 2026
+%o A402976 (PARI) a(d) = my(k = 40, J = ceil((d + 10)/log(20)*log(10)) + 2); localprec(d + 15 + ceil(J*log(2)/log(10))); my(s = sum(n = 1, k - 1, lngamma(1 + 2/n) - 2*lngamma(1 + 1/n)) + sum(j = 2, J, my(z = zeta(j)); (-1)^j*(2^j - 2)*z*(z - sum(i = 1, k - 1, 1/i^j))/j)); digits(floor(s/log(2)*10^(d - 1))) \\ the first d digits
+%o A402976 (Python)
+%o A402976 from mpmath import mp, mpf, loggamma, zeta, log, log10, fsum, floor
+%o A402976 def a(D):  # the first D digits
+%o A402976     K = 40; J = int((D + 10)/log10(K/2)) + 2  # tail terms are about K*(2/K)^j
+%o A402976     mp.dps = D + 15 + int(J*log10(2))  # zeta(j, K) loses accuracy
+%o A402976     s = fsum(loggamma(1+mpf(2)/n) - 2*loggamma(1+mpf(1)/n) for n in range(1, K))
+%o A402976     s += fsum((-1)**j*(2**j-2)*zeta(j)*zeta(j, K)/j for j in range(2, J+1))
+%o A402976     return [int(c) for c in str(int(floor(s/log(2)*mpf(10)**(D-1))))]
+%o A402976 print(a(105))
+%Y A402976 Cf. A000005, A001203, A002210, A087491, A340533.
+%K A402976 nonn,cons,new
+%O A402976 1,1
+%A A402976 _Fredrik Johansson_, Nov 30 2026

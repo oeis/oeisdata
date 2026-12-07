@@ -1,0 +1,39 @@
+%I A402949 #6 Dec 06 2026 22:18:16
+%S A402949 1,0,0,8,0,-32,0,0,256,-512,1024,0,-4096,-8192,0,0,-65536,-262144,
+%T A402949 786432,1572864,-1048576,0,4194304,8388608,-33554432,167772160,
+%U A402949 872415232,939524096,-1879048192,3221225472,1073741824,-17179869184,-4294967296,146028888064
+%N A402949 Hankel transform of the numbers of overpartitions (A015128).
+%C A402949 a(n) = 0 for n = 2, 3, 5, 7, 8, 12, 15, 16, 22 and for no other n <= 50000.
+%C A402949 The conjecture of _Zhi-Wei Sun_ in A228624 is equivalent to a(n) != 0 for all n > 22 (see FORMULA).
+%H A402949 Sambuddha Sarkar, <a href="/A402949/b402949.txt">Table of n, a(n) for n = 1..2355</a>
+%H A402949 Guo-Niu Han, <a href="https://arxiv.org/abs/1406.1593">Hankel continued fraction and its applications</a>, arXiv:1406.1593 [math.NT], 2014; Adv. Math. 303 (2016), 295-321.
+%H A402949 John W. Layman, <a href="https://cs.uwaterloo.ca/journals/JIS/VOL4/LAYMAN/hankel.html">The Hankel Transform and Some of its Properties</a>, J. Int. Seq. 4 (2001), Art. 01.1.5.
+%F A402949 a(n) = det([A015128(i+j)], 0 <= i,j <= n-1).
+%F A402949 a(n) = det([A294499(i+j)], 0 <= i,j <= n-1) (Layman, 2001).
+%F A402949 a(n) = (-2)^(n-1)*A228624(n-1) for n >= 2.
+%e A402949 a(2) = det([1, 2; 2, 4]) = 0.
+%e A402949 a(3) = det([1, 2, 4; 2, 4, 8; 4, 8, 14]) = 0.
+%e A402949 a(4) = det([1, 2, 4, 8; 2, 4, 8, 14; 4, 8, 14, 24; 8, 14, 24, 40]) = 8.
+%o A402949 (Python)
+%o A402949 def a(n):
+%o A402949     q = [1] + [0]*(2*n - 2)  # A015128
+%o A402949     for k in range(1, 2*n - 1):
+%o A402949         q[k:] = map(int.__add__, q[k:], q[:-k])
+%o A402949         for i in range(k, 2*n - 1): q[i] += q[i-k]
+%o A402949     M = [q[i:i+n] for i in range(n)]  # Bareiss determinant
+%o A402949     s, prev = 1, 1
+%o A402949     for k in range(n):
+%o A402949         p = next((r for r in range(k, n) if M[r][k]), None)  # pivot
+%o A402949         if p is None: return 0
+%o A402949         if p != k: M[k], M[p], s = M[p], M[k], -s
+%o A402949         piv, rk = M[k][k], M[k][k+1:]
+%o A402949         for r in M[k+1:]:
+%o A402949             c = r[k]
+%o A402949             r[k+1:] = [(piv*x - c*y) // prev for x, y in zip(r[k+1:], rk)]
+%o A402949         prev = piv
+%o A402949     return s * prev
+%o A402949 print([a(n) for n in range(1, 35)])
+%Y A402949 Cf. A015128, A056223, A228624, A294499, A402924. See A001906 for the definition of Hankel transform.
+%K A402949 sign,easy,new
+%O A402949 1,4
+%A A402949 _Sambuddha Sarkar_, Nov 29 2026

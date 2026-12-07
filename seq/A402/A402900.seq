@@ -1,0 +1,66 @@
+%I A402900 #5 Dec 06 2026 17:33:15
+%S A402900 1,0,0,13073,23823554,120236558143
+%N A402900 Number of partitions of the n X n grid into n edge-connected regions that can be made uniquely solvable as one-star Star Battle puzzles by giving the position of at most one star.
+%C A402900 A valid placement has n stars, one in each row, column and region, with no two stars adjacent, including diagonally. A partition is counted if it has exactly one valid placement (A400547), or if some cell lies in exactly one of its valid placements, so that a star given in that cell leaves a unique solution. This models one-star Star Battle puzzles (also known as Queens and Meowdoku) in which at most one star may be given in advance.
+%C A402900 Partitions that differ by a rotation or reflection are counted separately.
+%C A402900 A partition with exactly 2 or 3 valid placements is always counted. With 2, a star of the first one in a row where they differ is not in the second. With 3, if every cell of every placement lay in another placement, the three would agree in every row and so coincide. So the partitions that have a valid placement but are not counted have at least 4 of them.
+%C A402900 For n = 5 the only such partitions are the two striped grids (rows as regions, or columns as regions), in which all A002464(5) = 14 placements are valid. For n = 6, 121562318341 partitions have a valid placement, and 1325760198 of them are not counted.
+%C A402900 a(4) and a(5) were computed by enumerating all A395493(n) partitions, and a(5) was confirmed by a second, independent program. a(6) was computed by enumerating, for each of the 15 placements up to symmetry, all partitions in which that placement is valid. The number of (partition, placement) pairs found, 392581560532, agrees with a separate transfer-matrix count, and the numbers of partitions with exactly one and with at least one valid placement agree with A400547 and its comments. A sample of partitions of each kind was rechecked by brute force.
+%e A402900 For n = 4 the striped grid
+%e A402900   1 1 1 1
+%e A402900   2 2 2 2
+%e A402900   3 3 3 3
+%e A402900   4 4 4 4
+%e A402900 has both of the A002464(4) = 2 placements, with stars at (row, column) = (1,2), (2,4), (3,1), (4,3) and at (1,3), (2,1), (3,4), (4,2), as valid placements. Giving the star at (1,2) leaves only the first, so this grid is counted here but not in A400547.
+%e A402900 For n = 6 the grid
+%e A402900   1 1 1 1 1 1
+%e A402900   1 1 1 1 2 1
+%e A402900   3 1 3 1 1 1
+%e A402900   3 3 3 1 1 4
+%e A402900   3 5 5 5 1 1
+%e A402900   3 6 6 6 1 1
+%e A402900 has the 4 valid placements with stars in columns (1,5,3,6,2,4), (1,5,3,6,4,2), (3,5,1,6,2,4) and (3,5,1,6,4,2) of rows 1..6. Every cell used by one of them is used by at least two, so no single given star leaves a unique solution.
+%o A402900 (Python)
+%o A402900 from itertools import permutations
+%o A402900 def boards(n):  # partitions of the n X n grid into n edge-connected regions
+%o A402900     N, lab, closed = n * n, [-1] * (n * n), []
+%o A402900     def comp(x0, i):  # cells of x0's region among cells 0..i, and whether it can still grow
+%o A402900         L, seen, st, grow = lab[x0], {x0}, [x0], False
+%o A402900         while st:
+%o A402900             x = st.pop(); r, c = divmod(x, n)
+%o A402900             if (r < n - 1 and x + n > i) or (c < n - 1 and x + 1 > i): grow = True
+%o A402900             for y, ok in ((x - n, r > 0), (x + n, r < n - 1), (x - 1, c > 0), (x + 1, c < n - 1)):
+%o A402900                 if ok and y <= i and lab[y] == L and y not in seen: seen.add(y); st.append(y)
+%o A402900         return seen, grow
+%o A402900     def rec(i, k):
+%o A402900         if i == N:
+%o A402900             if k == n and all(len(comp(lab.index(L), N)[0]) == lab.count(L) for L in range(n)): yield tuple(lab)
+%o A402900             return
+%o A402900         for L in range(min(k + 1, n)):
+%o A402900             if L in closed or k + (L == k) + N - i - 1 < n: continue
+%o A402900             lab[i] = L; shut = False
+%o A402900             if i >= n:
+%o A402900                 seen, grow = comp(i - n, i)
+%o A402900                 if not grow:
+%o A402900                     if len(seen) < lab[:i + 1].count(lab[i - n]): continue
+%o A402900                     closed.append(lab[i - n]); shut = True
+%o A402900             yield from rec(i + 1, max(k, L + 1))
+%o A402900             if shut: closed.pop()
+%o A402900         lab[i] = -1
+%o A402900     yield from rec(0, 0)
+%o A402900 def placements(n):  # the A002464(n) placements of n nonadjacent stars, one in each row and column
+%o A402900     return [p for p in permutations(range(n)) if all(abs(p[i] - p[i + 1]) != 1 for i in range(n - 1))]
+%o A402900 def sols(b, n, P):  # the valid placements: one star in each region
+%o A402900     return [p for p in P if len({b[r * n + p[r]] for r in range(n)}) == n]
+%o A402900 def fixable(S, n):  # some cell lies in exactly one valid placement (this includes a unique solution)
+%o A402900     cnt = {}
+%o A402900     for p in S:
+%o A402900         for r in range(n): cnt[(r, p[r])] = cnt.get((r, p[r]), 0) + 1
+%o A402900     return any(cnt[(r, p[r])] == 1 for p in S for r in range(n))
+%o A402900 def a(n):
+%o A402900     P = placements(n); return sum(1 for b in boards(n) if fixable(sols(b, n, P), n))
+%o A402900 print([a(n) for n in range(1, 5)])
+%Y A402900 Cf. A002464, A395493, A400547.
+%K A402900 nonn,hard,more,new
+%O A402900 1,4
+%A A402900 _Hiroto Uekata_, Nov 28 2026

@@ -1,0 +1,33 @@
+%I A402936 #4 Dec 06 2026 22:13:13
+%S A402936 2,3,5,7,11,23,29,31,59,181,521,1559,2069,5261,6871,9551,19207,
+%T A402936 1161371,1574681,1849721,85268251
+%N A402936 Primes p such that every trajectory of D(x) = x^2*(x - 2)^2 in GF(p) eventually reaches a fixed point (i.e., D has no periodic cycles of length >= 2 in GF(p)).
+%C A402936 D(x) - x = x*(x - 1)*(x^2 - 3*x + 1), so 0 and 1 are fixed for every p, and for odd p the roots (3 +- sqrt(5))/2 are additional fixed points iff Kronecker(5, p) >= 0. Also D(2 - x) = D(x).
+%C A402936 D is the restriction to the diagonal x = y of (x, y) -> ((x^2 - 2*y)^2, (y^2 - 2*x)^2), the coordinatewise square of the trace map (x, y) -> (x^2 - 2*y, y^2 - 2*x) of SL_3.
+%C A402936 The terms with Kronecker(5, p) = -1 are 2, 3, 7, 23, 19207.
+%C A402936 For the two-dimensional map on GF(p)^2, the primes p <= 5000 without cycles of length >= 2 are 2, 3, 7, 11, 29.
+%C A402936 No other terms below 10^6 (exhaustive full functional-graph traversal of GF(p) for every prime p). The terms above 10^6 were found in a bounded-step orbit scan up to 5*10^8 and individually certified by a complete traversal of GF(p); completeness of the list above 10^6 is not established.
+%H A402936 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23420627">Unital Collapse Primes in Arithmetic Dynamics: Total Backward-Orbit Collapse for T(x) = (x^2 - 2)^2 mod p, Galois Stratification, and Fermat-Totient Asymptotics</a>, Zenodo preprint (2026).
+%H A402936 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23856837">Total-Collapse Primes of Polynomial Maps over GF(p): Eighteen Families and Two Related Sequences</a>, Zenodo preprint (2026); <a href="https://github.com/Nondual-Observer/total-collapse-primes-oeis">GitHub verification suite</a>.
+%F A402936 p is in the sequence iff #{x in {0..p-1} : D^(p+1)(x) == D^(p)(x) (mod p)} = p, where D(x) = x^2*(x - 2)^2 mod p and D^(k) denotes the k-th iterate of D.
+%e A402936 For p = 7: D(0) = 0, D(1) = 1, D(2) = 0, D(3) = 2 -> 0, D(4) = 1, D(5) = 1, D(6) = 2 -> 0 (mod 7), so every element of GF(7) reaches one of the fixed points {0, 1} within 2 steps; thus 7 is in the sequence.
+%e A402936 For p = 11: the fixed points of D(x) mod 11 are {0, 1, 5, 9} (where 5^2 - 3*5 + 1 = 11 == 0 mod 11), and every element of GF(11) reaches {0, 1, 5, 9} within 2 steps; thus 11 is in the sequence.
+%o A402936 (Julia)
+%o A402936 using Primes
+%o A402936 function isok(p::Int)
+%o A402936     !isprime(p) && return false
+%o A402936     f(c) = mod(mod(c*(c - 2), p)^2, p)
+%o A402936     st = zeros(UInt8, p); st[1] = st[2] = st[mod(2, p) + 1] = 2
+%o A402936     for x in 3:((p + 1) >> 1)
+%o A402936         st[x + 1] == 2 && continue
+%o A402936         c = x; while st[c + 1] == 0; st[c + 1] = 1; c = f(c); end
+%o A402936         (st[c + 1] == 1 && f(c) != c) && return false
+%o A402936         c = x; while st[c + 1] == 1; st[c + 1] = st[mod(2 - c, p) + 1] = 2; c = f(c); end
+%o A402936     end
+%o A402936     return true
+%o A402936 end
+%o A402936 println(filter(isok, primes(2, 20000)))
+%Y A402936 Cf. A401173.
+%K A402936 nonn,hard,more,new
+%O A402936 1,1
+%A A402936 _Igor Zhuk_, Nov 29 2026
