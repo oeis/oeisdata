@@ -1,0 +1,30 @@
+%I A403066 #5 Dec 07 2026 09:50:06
+%S A403066 1,4,12,24,42,64,92,127,168,213,264,319,380,445,516,591,672,757,848,
+%T A403066 946,1050,1158,1272,1390,1514,1642,1776,1914,2058,2206,2360,2521,2688,
+%U A403066 2859,3036,3217,3404,3595,3792,3993,4200,4411,4628,4852,5082,5316,5556,5800,6050,6304,6564
+%N A403066 Coordination sequence for the atoms of the hexagonal layers of the 6H (ABCACB) stacking of the tetrahedral (diamond-type) network.
+%C A403066 The network: close-packed bilayers stacked ABCACB repeated, each atom bonded to the atom straight above or below it in its bilayer and to three atoms of the neighboring bilayer. The closed walks (A002895) and closed non-backtracking walks (A400949) at these atoms are those of diamond, at every length (see the DICTO link, Theorem 1).
+%H A403066 DICTO, <a href="https://doi.org/10.5281/zenodo.24037664">Every Site Hears the Same: the Loop Equality Is a Theorem</a>, Zenodo (2026).
+%F A403066 Empirical: a(n) = 2*a(n-1) - a(n-2) + a(n-12) - 2*a(n-13) + a(n-14) for n >= 15.
+%e A403066 a(7) = 127: diamond has 124, lonsdaleite and the hexagonal atoms of 4H have 130.
+%o A403066 (Python)
+%o A403066 def coordseq(stack, k0, u0, N):
+%o A403066     # tetrahedral (SiC-type) net on the periodic stacking `stack` of close-packed bilayers.
+%o A403066     # Atom (k,x,y,u): bilayer k, in-plane point (x*a1+y*a2)/3, u = 0 lower / 1 upper atom.
+%o A403066     p = len(stack); L = ['ABC'.index(c) for c in stack]
+%o A403066     D = [(1,1), (-2,1), (1,-2)]          # the 3 shortest vectors from a point of A to B
+%o A403066     eps = lambda k: 1 if (L[(k+1)%p]-L[k%p]) % 3 == 1 else -1
+%o A403066     def nbrs(v):
+%o A403066         k, x, y, u = v
+%o A403066         if u: e = eps(k);  return [(k,x,y,0)] + [(k+1,x+e*a,y+e*b,0) for a,b in D]
+%o A403066         e = eps(k-1);      return [(k,x,y,1)] + [(k-1,x-e*a,y-e*b,1) for a,b in D]
+%o A403066     v0 = (k0, L[k0], L[k0], u0); seen = {v0}; front = {v0}; out = [1]
+%o A403066     for _ in range(N):
+%o A403066         front = {w for v in front for w in nbrs(v) if w not in seen}
+%o A403066         seen |= front; out.append(len(front))
+%o A403066     return out
+%o A403066 print(coordseq('ABCACB', 0, 0, 50))
+%Y A403066 Cf. A008253 (diamond, 3C), A008264 (lonsdaleite, 2H), A403005 (hexagonal atoms of 4H), A002895, A400949.
+%K A403066 nonn,easy,new
+%O A403066 0,2
+%A A403066 _James Baker_, Dec 01 2026
