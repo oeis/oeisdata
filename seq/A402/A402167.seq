@@ -1,0 +1,37 @@
+%I A402167 #14 Dec 08 2026 17:45:40
+%S A402167 1,2,3,6,7,11,16,20,25,33,42,52,78,86
+%N A402167 Greedy minimal addition Venn diagram: a(n) is the least integer greater than a(n-1) such that all 2^n regions of the Venn diagram of the n questions "Do one or more elements of the multiset sum to a(k)?", 1 <= k <= n, can be filled by multisets of positive integers.
+%C A402167 A region is a subset S of {a(1), ..., a(n)}. A multiset fills it if the values a(k) that are sums of one or more of its elements are exactly those in S. If a region can be filled, it can be filled by a multiset whose parts are at most max(S) and whose total is at most the sum of S. When testing a candidate c > a(n-1), every region containing c can be filled: add a part c to a multiset filling the same region without c. So c is accepted exactly when each of the 2^(n-1) regions of the previous diagram can be filled by a multiset with no sub-multiset summing to c.
+%e A402167 a(3) = 3 because the Venn diagram associated with 1, 2, and 3 can be filled with the 8 multisets: {}, {1}, {2}, {3}, {1,1}, {1,3}, {2,3}, {1,1,1}.
+%e A402167 a(4) is not 4 because the Venn diagram associated with 1, 2, 3, 4 cannot be filled with 16 multisets. For example, it is impossible to find a multiset some of whose numbers add to 1 and 3, but do not add to 2 or 4.
+%e A402167 a(6) cannot be 10 because it is impossible to find a multiset, some of whose numbers add to 2, 3 and 7, but do not add to 1, 6 or 10.
+%o A402167 (Python)
+%o A402167 from itertools import combinations
+%o A402167 def fillable(R, F, M):
+%o A402167     if not R: return True
+%o A402167     need = sum(1 << r for r in R); bad = sum(1 << f for f in F)
+%o A402167     full, seen = (1 << (M + 1)) - 1, set()
+%o A402167     def go(s, last, tot):
+%o A402167         if s & need == need: return True
+%o A402167         if (s, last, tot) in seen: return False
+%o A402167         seen.add((s, last, tot))
+%o A402167         for e in range(last, max(R) + 1):
+%o A402167             if tot + e > sum(R): break
+%o A402167             t = (s | 1 << e | s << e) & full
+%o A402167             if t != s and not t & bad and go(t, e, tot + e): return True
+%o A402167         return False
+%o A402167     return go(0, 1, 0)
+%o A402167 def a_list(N):
+%o A402167     a = []
+%o A402167     while len(a) < N:
+%o A402167         c = a[-1] + 1 if a else 1
+%o A402167         while not all(fillable(R, [t for t in a if t not in R] + [c], c)
+%o A402167                       for k in range(len(a) + 1) for R in combinations(a, k)):
+%o A402167             c += 1
+%o A402167         a.append(c)
+%o A402167     return a
+%o A402167 print(a_list(11))
+%Y A402167 Cf. A401520.
+%K A402167 nonn,more,new
+%O A402167 1,2
+%A A402167 _Gordon Hamilton_, Nov 14 2026

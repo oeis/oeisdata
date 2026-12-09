@@ -1,0 +1,45 @@
+%I A402715 #24 Dec 08 2026 19:21:02
+%S A402715 1,1,1,2,2,2,3,4,4,5,6,8,10,10,10,13,13,17,19,19,22,25,29,32,34,37,43,
+%T A402715 51,54,61,64,70,75,87,91,97,105,116,134,140,142,156,172,183,193,217,
+%U A402715 228,242,257,279,305,325,332,367,405,421,448,485,511,543,567,614
+%N A402715 Number of partitions of n into parts having distinct numbers of positive divisors.
+%C A402715 Since equal integers have the same number of divisors, any partition counted here automatically consists of distinct parts.
+%C A402715 Every prime number has exactly 2 positive divisors, so at most one prime part can appear in any valid partition.
+%C A402715 The minimal sum for a partition into k parts is the sum of the k smallest terms of A005179: 1 for k=1, 3 for k=2 (2+1), 7 for k=3 (4+2+1), 13 for k=4 (6+4+2+1), 25 for k=5 (12+6+4+2+1), 41 for k=6 (16+12+6+4+2+1), and 65 for k=7 (24+16+12+6+4+2+1).
+%C A402715 a(n) >= n for all n >= 17, with equality only at n = 17 and n = 19.
+%H A402715 Zoltán Baranyi, <a href="/A402715/b402715.txt">Table of n, a(n) for n = 0..1000</a>
+%e A402715 For n = 6, the a(6) = 3 valid partitions are [6], [5, 1], and [4, 2], with divisor counts [4], [2, 1], and [3, 2], respectively. The partition [3, 2, 1] is excluded because 3 and 2 both have 2 divisors.
+%e A402715 For n = 7, the a(7) = 4 valid partitions are [7], [6, 1], [4, 3], and [4, 2, 1].
+%e A402715 For n = 13, the a(13) = 10 valid partitions are [13], [12, 1], [10, 3], [8, 5], [7, 6], [10, 2, 1], [9, 3, 1], [8, 4, 1], [6, 4, 3], and [6, 4, 2, 1].
+%p A402715 b:= proc(n, i, t) option remember; `if`(i*(i+1)/2<n, 0, `if`(n=0, 1,
+%p A402715       b(n, i-1, t)+(p-> `if`(Bits[And](t,p)>0, 0,
+%p A402715       b(n-i, min(n-i, i-1), Bits[Or](t, p))))(2^numtheory[tau](i))))
+%p A402715     end:
+%p A402715 a:= n-> b(n$2, 0):
+%p A402715 seq(a(n), n=0..61);  # _Alois P. Heinz_, Dec 01 2026
+%o A402715 (Python)
+%o A402715 from collections import defaultdict
+%o A402715 def a_list(N):
+%o A402715     divs = [0] * (N + 1)
+%o A402715     for i in range(1, N + 1):
+%o A402715         for j in range(i, N + 1, i):
+%o A402715             divs[j] += 1
+%o A402715     groups = defaultdict(list)
+%o A402715     for k in range(1, N + 1):
+%o A402715         groups[divs[k]].append(k)
+%o A402715     dp = [0] * (N + 1)
+%o A402715     dp[0] = 1
+%o A402715     for parts in groups.values():
+%o A402715         for s in range(N, 0, -1):
+%o A402715             total = 0
+%o A402715             for p in parts:
+%o A402715                 if s >= p:
+%o A402715                     total += dp[s - p]
+%o A402715             dp[s] += total
+%o A402715     return dp
+%o A402715 print(a_list(61))
+%o A402715 (PARI) a(n) = my(nb=0); forpart(p=n, my(w=apply(numdiv, Vec(p))); if (#Set(w) == #w, nb++)); nb; \\ _Michel Marcus_, Nov 25 2026
+%Y A402715 Cf. A000005, A000009, A000041, A005179, A018818, A033630.
+%K A402715 nonn,new
+%O A402715 0,4
+%A A402715 _Zoltán Baranyi_, Nov 25 2026

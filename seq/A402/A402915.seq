@@ -1,0 +1,56 @@
+%I A402915 #11 Dec 08 2026 16:00:05
+%S A402915 0,0,0,0,0,0,0,0,16,0,0,190,0,0,1527,780,0,10140
+%N A402915 Number of free n-ominoes P for which some n-omino with the same covariogram is neither a translate of P nor a translate of P rotated by 180 degrees.
+%C A402915 The covariogram of a finite set P of cells of the square lattice is c_P(u) = |P intersect (P+u)|, the number of ordered pairs of cells of P whose difference is the vector u. It does not change when P is translated or replaced by -P (rotated by 180 degrees), so a polyomino can be determined by its covariogram at most up to these two operations. This is the discrete version of the covariogram problem of Matheron.
+%C A402915 The property does not depend on the orientation of P: if Q has the covariogram of P and s is a rotation or reflection of the lattice, then s(Q) has the covariogram of s(P). So it is well defined for free polyominoes.
+%C A402915 a(n) = 0 for n <= 8 (Benassi, Bianchi and D'Ercole, Theorem 1.4).
+%C A402915 If every sum a+b with a in A and b in B is distinct, and so is every difference a-b, then A+B and A-B have the same covariogram (Rosenblatt and Seymour). In terms of generating polynomials, where a set P corresponds to the sum of x^i*y^j over its cells (i,j), this reads p = f*h and q = f*h', with h'(x,y) = x^a*y^b*h(1/x,1/y). For 9 <= n <= 18 every pair found has this form. For n = 9, 12 and 16 the factors f and h always have coefficients 0 and 1, so P = A+B and Q = A-B; but 8 of the 3006 pairs for n = 15 and 56 of the 20186 pairs for n = 18 need a factor with a negative coefficient.
+%C A402915 For n <= 18, a(n) > 0 exactly when n = r*s with r >= 3 and s >= 3. A factor with 2 cells only gives back -P. Conjecture: this holds for all n.
+%C A402915 Some polyominoes share their covariogram only with their own mirror image. For n = 9 there are 2 of them, and one is convex (the example of Daurat, Gerard and Nivat). Counting only polyominoes that share the covariogram with a non-congruent n-omino gives 14, 186, 1500, 774, 0, 10084 for n = 9, 12, 15, 16, 17, 18.
+%C A402915 For n <= 18 no covariogram is shared by more than two classes {Q, -Q} of fixed n-ominoes.
+%C A402915 The terms were computed by generating every fixed n-omino with Redelmeier's method, keeping a 64-bit hash of its covariogram updated cell by cell, and comparing polyominoes with equal hashes exactly. The fixed counts agree with A001168 for n <= 18. An independent program (free polyominoes grown cell by cell, covariogram computed as the 2-dimensional autocorrelation of the 0/1 bitmap) gives the same terms for n <= 12.
+%D A402915 A. Daurat, Y. Gerard and M. Nivat, Some necessary clarifications about the chords' problem and the partial digest problem, Theoret. Comput. Sci. 347 (2005), 432-436.
+%D A402915 R. J. Gardner, P. Gronchi and C. Zong, Sums, projections, and sections of lattice sets, and the discrete covariogram, Discrete Comput. Geom. 34 (2005), 391-409.
+%D A402915 G. Matheron, Le covariogramme geometrique des compacts convexes de R^2, Technical report N-2/86/G, Centre de Geostatistique, Ecole Nationale Superieure des Mines de Paris, 1986.
+%D A402915 J. Rosenblatt and P. D. Seymour, The structure of homometric sets, SIAM J. Algebraic Discrete Methods 3 (1982), 343-350.
+%H A402915 C. Benassi, G. Bianchi and G. D'Ercole, <a href="https://arxiv.org/abs/1003.4122">Covariogram of non-convex sets</a>, arXiv:1003.4122 [math.MG], 2010; Mathematika 56 (2010), 267-284.
+%e A402915 a(9) = 16: the 9-ominoes with an ambiguous covariogram form 9 pairs. In 7 pairs the two polyominoes are not congruent, which gives 14 free 9-ominoes; the other 2 pairs consist of a 9-omino and its mirror image. One of the 7 pairs is A+B and A-B with A = {(0,0), (1,0), (0,1)} and B = 2A = {(0,0), (2,0), (0,2)} (Benassi, Bianchi and D'Ercole, Fig. 6):
+%e A402915 .
+%e A402915     A+B      A-B
+%e A402915     #...     #.#.
+%e A402915     ##..     ####
+%e A402915     #.#.     ..#.
+%e A402915     ####     ..##
+%o A402915 (Python)
+%o A402915 from collections import Counter, defaultdict
+%o A402915 T = ((1,0,0,1), (0,-1,1,0), (-1,0,0,-1), (0,1,-1,0), (-1,0,0,1), (1,0,0,-1), (0,1,1,0), (0,-1,-1,0))
+%o A402915 def norm(p):
+%o A402915     mx, my = min(x for x, y in p), min(y for x, y in p)
+%o A402915     return tuple(sorted((x-mx, y-my) for x, y in p))
+%o A402915 def orient(p, k):
+%o A402915     a, b, c, d = T[k]
+%o A402915     return norm([(a*x+b*y, c*x+d*y) for x, y in p])
+%o A402915 def cov(p):  # covariogram c(u) = #{(s,t) in p^2: t-s = u}, u in the upper half-plane
+%o A402915     return frozenset(Counter((u-x, v-y) for x, y in p for u, v in p
+%o A402915                              if (v-y, u-x) > (0, 0)).items())
+%o A402915 def a(n):
+%o A402915     free = {((0, 0),)}
+%o A402915     for _ in range(n-1):
+%o A402915         free = {min(orient(p+((x+dx, y+dy),), k) for k in range(8)) for p in free for x, y in p
+%o A402915                 for dx, dy in ((1,0), (-1,0), (0,1), (0,-1)) if (x+dx, y+dy) not in p}
+%o A402915     free = list(free)
+%o A402915     group = defaultdict(list)  # hash of a covariogram -> fixed n-ominoes, stored as 8*i+k
+%o A402915     for i, p in enumerate(free):
+%o A402915         for k in range(8):
+%o A402915             group[hash(cov(orient(p, k)))].append(8*i+k)
+%o A402915     count = 0
+%o A402915     for p in free:
+%o A402915         c = cov(p)
+%o A402915         others = {orient(free[j//8], j % 8) for j in group[hash(c)]} - {p, norm([(-x, -y) for x, y in p])}
+%o A402915         count += any(cov(q) == c for q in others)  # exact check, so hash collisions do no harm
+%o A402915     return count
+%o A402915 print([a(n) for n in range(1, 12)])
+%Y A402915 Cf. A000105, A001168, A401047.
+%K A402915 nonn,hard,more,unreviewed,new
+%O A402915 1,9
+%A A402915 _Pietro Tiaraju Giavarina dos Santos_, Nov 29 2026
