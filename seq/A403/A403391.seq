@@ -1,0 +1,36 @@
+%I A403391 #4 Dec 09 2026 04:00:43
+%S A403391 5,7,19,23,31,41,53,61,277,593,809,911,1489,2053,4943,6301,17393,
+%T A403391 229139,324119,1262783,2055551,228229363
+%N A403391 Primes p >= 5 for which the iteration of K_8(u) = (u^3 - 73*u)/72 on GF(p) collapses every element into {-1, 0, 1}.
+%C A403391 Over Z, 72*(K(u) - 1) = (u + 1)*(u + 8)*(u - 9) and 72*(K(u) + 1) = (u - 1)*(u - 8)*(u + 9), so {-1, 0, 1} is invariant: 0 is fixed and {1, -1} is a 2-cycle.
+%C A403391 The 2-periodic points satisfy 72^4*(K(K(u)) - u) = u*(u^2 - 1)*(u^2 - 145)*(u^4 - 73*u^2 + 5184), with D_fix = 8^2 + 9^2 = 145 and 2-cycle discriminants 9^3 - 8^3 = 217 and 1 - 72 = -71. Hence every term p satisfies Kronecker(145, p) <= 0 and min(Kronecker(217, p), Kronecker(-71, p)) <= 0.
+%C A403391 No other terms below 2.5*10^8 (exhaustive search); a bounded-step orbit scan up to 2*10^9 found no further terms.
+%H A403391 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23420627">Unital Collapse Primes in Arithmetic Dynamics: Total Backward-Orbit Collapse for T(x) = (x^2 - 2)^2 mod p, Galois Stratification, and Fermat-Totient Asymptotics</a>, Zenodo preprint (2026).
+%H A403391 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23856837">Total-Collapse Primes of Polynomial Maps over GF(p): Eighteen Families and Two Related Sequences</a>, Zenodo preprint (2026); <a href="https://github.com/Nondual-Observer/total-collapse-primes-oeis">GitHub verification suite</a>.
+%F A403391 p is in the sequence iff #{x in {0..p-1} : K_8^(p)(x) in {-1, 0, 1} (mod p)} = p, where K_8(x) = (x^3 - 73*x)/72 mod p and K_8^(k) denotes the k-th iterate of K_8.
+%e A403391 For p = 5: 72 == 2 (mod 5) and 73 == 3 (mod 5), so K_8(u) == (u^3 - 3*u)/2 == 3*(u^3 - 3*u) (mod 5); all 5 elements of GF(5) enter {0, 1, 4} in 1 step, so 5 is in the sequence.
+%e A403391 For p = 7: 72 == 2 (mod 7) and 73 == 3 (mod 7), so K_8(u) == (u^3 - 3*u)/2 (mod 7); all 7 elements of GF(7) enter {0, 1, 6} within 2 steps, so 7 is in the sequence.
+%o A403391 (Julia)
+%o A403391 using Primes
+%o A403391 function isok(p::Int)
+%o A403391     (!isprime(p) || p < 5) && return false
+%o A403391     if p > 5
+%o A403391         powermod(145, p >> 1, p) == 1 && return false
+%o A403391         (powermod(217, p >> 1, p) == 1 && powermod(-71, p >> 1, p) == 1) && return false
+%o A403391     end
+%o A403391     inv72, st = invmod(72, p), zeros(UInt8, p)
+%o A403391     st[1] = st[2] = st[p] = 2
+%o A403391     f(c) = mod(mod(c * mod(c*c - 73, p), p) * inv72, p)
+%o A403391     for x in 2:(p >> 1)
+%o A403391         st[x + 1] == 2 && continue
+%o A403391         c = x; while st[c + 1] == 0; st[c + 1] = 1; c = f(c); end
+%o A403391         st[c + 1] == 1 && return false
+%o A403391         c = x; while st[c + 1] == 1; st[c + 1] = st[p - c + 1] = 2; c = f(c); end
+%o A403391     end
+%o A403391     return true
+%o A403391 end
+%o A403391 println(filter(isok, primes(5, 2500)))
+%Y A403391 Cf. A398745, A401173, A401667 (K_2), A402938 (K_1), A403335 (K_4), A403336 (K_6).
+%K A403391 nonn,hard,more,unreviewed,new
+%O A403391 1,1
+%A A403391 _Igor Zhuk_, Dec 08 2026

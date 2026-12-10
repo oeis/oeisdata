@@ -1,0 +1,50 @@
+%I A403076 #8 Dec 09 2026 15:54:07
+%S A403076 2,4,7,14,23,39,61,122,213,339,504,826,1172,1747,2480,4960,9503,15895,
+%T A403076 24504,37432,54811,77182,104556,165223,246509,332166,434919,617189,
+%U A403076 787269,1059585,1385552,2771104,5518507,10202587,16910224,26919970,42353017,61483904,85339325,124474263,203512152
+%N A403076 Number of subsets of {0..n} that contain the bitwise AND of any two of their elements.
+%C A403076 This is the same as A402241, but 0 is allowed as an element, and an AND equal to 0 must also be in the subset. Since 0 AND x = 0, the subsets that contain 0 are counted by A402241(n).
+%C A403076 Write each number from 0 to 2^k - 1 as the set of positions of the 1's in its binary expansion. Then AND becomes intersection, so a(2^k - 1) is the number of families of subsets of {1..k} that are closed under intersection. Replacing every x by 2^k - 1 - x turns AND into OR, so this is also the number of families closed under union, A102897(k).
+%C A403076 Replacing every x by 2^k - 1 - x maps {0..2^k - 2} onto {1..2^k - 1} and turns AND into OR. So a(2^k - 2) = A402240(2^k - 1) = A102896(k).
+%H A403076 Yinon Werner, <a href="/A403076/b403076.txt">Table of n, a(n) for n = 0..77</a>
+%F A403076 For n >= 1, a(n) = 2*a(n-1) if and only if n is one less than a power of 2; otherwise a(n-1) < a(n) < 2*a(n-1).
+%F A403076 a(2^k - 2) = A102896(k) for k >= 1; a(2^k - 1) = A102897(k) = A102895(k) + A326901(k) and a(2^k) = A102897(k) + A102895(k) + 1 for k >= 0.
+%e A403076 a(2) = 7: of the 8 subsets of {0,1,2}, only {1,2} is not counted, because 1 AND 2 = 0 is not in it.
+%e A403076 a(3) = 14 = 2*a(2): 3 AND x = x for x = 0, 1, 2, so 3 can be added to every counted subset of {0,1,2}.
+%e A403076 a(4) = 23: 4 AND x = 0 for x = 0..3. So a subset containing 4 is counted only if it is {4}, or it contains 0 and the rest is counted. That gives a(3) + 1 + A402241(3) = 14 + 1 + 8 = 23.
+%o A403076 (Python)
+%o A403076 from functools import lru_cache
+%o A403076 def a(n):
+%o A403076     # S is a subset of {0..n}. Decide the numbers n, n-1, ..., 0, largest first.
+%o A403076     # For w < v in S, the number w&v is <= w, so the pair (w, v) is checked when w is decided:
+%o A403076     # if w&v is not w, then w&v (a smaller number, maybe 0) is forced to be in S.
+%o A403076     @lru_cache(maxsize=None)
+%o A403076     def f(y, forced, res):
+%o A403076         # forced: bit mask of the numbers <= y that must be put in S
+%o A403076         # res: bit mask of the numbers v mod 2^L for the chosen v > y, where L = bit length of y;
+%o A403076         #      only these residues matter, since y&v = y&(v mod 2^L)
+%o A403076         if y == 0: return 1 if forced & 1 else 2        # 0 is forced, or 0 is free
+%o A403076         L = (y - 1).bit_length()
+%o A403076         def reduce(r):                                  # residues for the next, smaller y
+%o A403076             out, m = 0, (1 << L) - 1
+%o A403076             while r:
+%o A403076                 b = r & -r; r ^= b
+%o A403076                 out |= 1 << ((b.bit_length() - 1) & m)
+%o A403076             return out
+%o A403076         low = (1 << y) - 1
+%o A403076         total = 0
+%o A403076         if not forced >> y & 1:                         # y is not in S
+%o A403076             total += f(y - 1, forced & low, reduce(res))
+%o A403076         new = forced                                    # y is in S
+%o A403076         r = res
+%o A403076         while r:
+%o A403076             b = r & -r; r ^= b
+%o A403076             w = y & (b.bit_length() - 1)
+%o A403076             if w != y: new |= 1 << w                    # y & v must be in S (also when it is 0)
+%o A403076         total += f(y - 1, new & low, reduce(res | 1 << y))
+%o A403076         return total
+%o A403076     return f(n, 0, 0)
+%Y A403076 Cf. A102895, A102896, A102897, A326901, A359528, A402240, A402241, A402242.
+%K A403076 nonn,new
+%O A403076 0,1
+%A A403076 _Yinon Werner_, Dec 02 2026

@@ -1,0 +1,39 @@
+%I A402917 #8 Dec 09 2026 04:48:41
+%S A402917 1,4,8,16,32,64,128,256,432,576,1152,1296,1728,3456,7776,6912,5184,
+%T A402917 10368,15552,27648,20736,64800,41472,46656,93312,82944,165888,230400,
+%U A402917 129600,259200,331776,373248,921600,705600,648000,518400,746496,1036800,1587600,1166400,2332800
+%N A402917 a(n) is the smallest positive integer having exactly n perfect power divisors (including 1).
+%C A402917 Equivalently, a(n) is the smallest k such that A091050(k) = n.
+%C A402917 Since 2^n has exactly n perfect power divisors for n >= 1, a(n) exists for every n >= 1.
+%C A402917 The number of perfect power divisors depends only on the prime signature. Since a prime factor with exponent 1 does not contribute to any perfect power divisor, minimality implies that a(n) = 2^e_1 * 3^e_2*...*prime(r)^e_r with e_1 >= e_2 >= ... >= e_r >= 2 (r = 0 for n = 1). Thus every term belongs to both A001694 and A025487.
+%C A402917 The sequence is not monotonic: a(16) = 6912 < 7776 = a(15).
+%C A402917 A330873 consists precisely of the right-to-left minima of this sequence, i.e., of the terms a(n) such that a(n) < a(m) for all m > n.
+%H A402917 Felix Huber, <a href="/A402917/b402917.txt">Table of n, a(n) for n = 1..10000</a>
+%F A402917 a(n) = min {k >= 1 : 1 - Sum_{j=2..A051903(k)} mu(j)*(Product_{i=1..r} (1 + floor(e_i/j)) - 1) = n}, where k = Product_{i=1..r} p_i^e_i is the prime factorization of k and mu = A008683.
+%F A402917 a(n) <= 2^n for n >= 1, with equality for 2 <= n <= 8.
+%e A402917 a(9) = 432 = 2^4*3^3, because 432 has exactly 9 divisors that are perfect powers: 1, 4, 8, 9, 16, 27, 36, 144, 216, and no smaller number has exactly 9.
+%e A402917 a(16) = 6912 = 2^8*3^3 has 16 perfect power divisors: 1, 4, 8, 9, 16, 27, 32, 36, 64, 128, 144, 216, 256, 576, 1728, 2304.
+%p A402917 d := proc(s) local k, e;
+%p A402917     1 - add(NumberTheory:-Moebius(k)*(mul(1 + iquo(e, k), e in s) - 1), k = 2 .. max(1, op(s)))
+%p A402917 end proc:
+%p A402917 A402917List := proc(N) local a, r;
+%p A402917     a := Array(1 .. N, n -> 2^n);  a[1] := 1;
+%p A402917     r := proc(s, v, w, u) local c, e, p;
+%p A402917         c := d(s);
+%p A402917         if c > N then return end if;
+%p A402917         a[c] := min(a[c], v);
+%p A402917         p := ithprime(nops(s) + 1);
+%p A402917         for e from 2 to min(u, N - w) do
+%p A402917             if v*p^e > 2^N then break end if;
+%p A402917             r([op(s), e], v*p^e, w + e, e)
+%p A402917         end do
+%p A402917     end proc;
+%p A402917     r([], 1, 0, N);
+%p A402917     convert(a, list)
+%p A402917 end proc:
+%p A402917 A402917List(60);
+%o A402917 (PARI) a(n) = my(k=1); while(#select(x->((x==1) || ispower(x)), divisors(k)) != n, k++); k; \\ _Michel Marcus_, Dec 04 2026
+%Y A402917 Cf. A001597, A001694, A005179, A008683, A025487, A046660, A051903, A081978, A091050, A130279, A330873.
+%K A402917 nonn,new
+%O A402917 1,2
+%A A402917 _Felix Huber_, Dec 01 2026
