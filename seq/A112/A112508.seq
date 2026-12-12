@@ -1,12 +1,73 @@
-%I A112508 #6 Nov 30 2026 08:42:57
-%S A112508 1,1,1,1,1,3,1,1,3,9,1,1,3,9,29,1,1,3,9,29,101
+%I A112508 #9 Dec 11 2026 10:51:23
+%S A112508 1,1,1,1,1,3,1,1,3,9,1,1,3,9,29,1,1,3,9,29,101,1,1,3,9,29,101,379,1,1,
+%T A112508 3,9,29,101,379,1525,1,1,3,9,29,101,379,1525,6549,1,1,3,9,29,101,379,
+%U A112508 1525,6549,29889,1,1,3,9,29,101,379,1525,6549,29889,144419,1,1,3,9,29,101,379,1525,6549,29889,144419,736241,1,1,3,9,29,101,379,1525,6549,29889,144419
 %N A112508 Counts the objects described in A047969 and A089246 when grouped by minimum part. (Row sums give A047970).
-%e A112508 Row 4 of the triangular array is (1 1 3 9) because there are nine tuples with a minimum value of 1, three tuples with a minimum value of 2, one tuple with a minimum value of 3 and one tuple with a minimum value of 4; the relevant unordered partitions are illustrated in the below Gaussian polynomial template:
+%e A112508 Row 4 of the triangular array is (1 1 3 9) because there are nine tuples with a minimum value of 1 [2 compositions of (1,3), 3 compositions of (1,2,2), 3 compositions of (1,1,2), (1,1,1,1,1)], three tuples with a minimum value of 2 [(2,2,2), 2 compositions of (2,3)], one tuple with a minimum value of 3  [(3,3)] and one tuple with a minimum value of 4 ([4]); the relevant unordered partitions are illustrated in the below Gaussian polynomial template:
 %e A112508 4
 %e A112508 31 32 33
 %e A112508 211 221 222
 %e A112508 1111
+%e A112508 Triangle starts
+%e A112508 1,
+%e A112508 1,1,
+%e A112508 1,1,3,
+%e A112508 1,1,3,9,
+%e A112508 1,1,3,9,29,
+%e A112508 1,1,3,9,29,101
+%p A112508 # there should be somewhere a stats module function for that ??
+%p A112508 multipl := proc(L::list,i::integer)
+%p A112508     local f,p ;
+%p A112508     # print(L) ;
+%p A112508     f := 0 ;
+%p A112508     for p in L do
+%p A112508         if p = i then
+%p A112508             f := f+1 ;
+%p A112508         end if;
+%p A112508     end do:
+%p A112508     f ;
+%p A112508 end proc:
+%p A112508 # number of compositions of L, assuming L is a partition
+%p A112508 wt := proc(L::list)
+%p A112508     local pset,weight,i ;
+%p A112508     pset := convert(L,set) ;
+%p A112508     weight := factorial(nops(L)) ;
+%p A112508     for i in pset do
+%p A112508         weight := weight/factorial(multipl(L,i)) ;
+%p A112508     end do:
+%p A112508     weight ;
+%p A112508 end proc:
+%p A112508 # we compute this with reverse order in each row!
+%p A112508 # Why was this defined the other way??
+%p A112508 A112508 := proc(n::integer,minxj::integer)
+%p A112508     local a,maxj,nparts, p,psum,m ;
+%p A112508     # n+1 = max part +length of partition, sum of parts <= max*length
+%p A112508     a := 0 ;
+%p A112508     for maxj from 1 do
+%p A112508         nparts := n+1-maxj ;
+%p A112508         if nparts < 1 then
+%p A112508             break ;
+%p A112508         end if;
+%p A112508         # outer loop over the maximum range of partitions
+%p A112508         # that may contribute
+%p A112508         for psum from 1 to maxj*nparts do
+%p A112508             for p in combinat[partition](psum) do
+%p A112508                 if nops(p) = nparts and min(op(p)) = minxj and max(op(p)) = maxj then
+%p A112508                     a := a+ wt(p) ;
+%p A112508                 end if;
+%p A112508             end do:
+%p A112508         end do:
+%p A112508     end do:
+%p A112508     a ;
+%p A112508 end proc:
+%p A112508 for n from 1 to 14 do
+%p A112508     for minxj from n to 1 by -1 do
+%p A112508         printf("%d ",A112508(n,minxj)) ;
+%p A112508     end do:
+%p A112508     printf("\n") ;
+%p A112508 end do: # _R. J. Mathar_, Dec 11 2026
 %Y A112508 Cf. A047969, A089246.
-%K A112508 easy,nonn,tabl,more,changed
+%Y A112508 Essentially the same as A112532.
+%K A112508 easy,nonn,tabl,changed
 %O A112508 1,6
 %A A112508 _Alford Arnold_, Sep 08 2005

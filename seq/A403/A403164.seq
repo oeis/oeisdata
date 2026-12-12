@@ -1,0 +1,42 @@
+%I A403164 #23 Dec 11 2026 12:20:35
+%S A403164 1,1,2,4,8,16,33,65,132,255,511,977,1947,3709,7385,14064,28036,53448,
+%T A403164 106745,203800,407819,779798,1563279,2993406,6010755,11524248,
+%U A403164 23174095,44481642,89561989,172084496,346875183,667088545,1346011172,2590656519,5231929831
+%N A403164 Number of permutations of [n] that avoid the pattern 123 and have all cycles increasing.
+%C A403164 A cycle is increasing if, written as (c_1 c_2 ... c_k) with c_1 its smallest element, it satisfies c_1 < c_2 < ... < c_k. Permutations of [n] with all cycles increasing are counted by A000110.
+%C A403164 An increasing cycle of length at least 4 always contains a 123: if c_1 < c_2 < c_3 < c_4 lie in one cycle, then positions c_1, c_2, c_3 hold the values c_2, c_3, c_4. So only cycles of length at most 3 occur, and a(n) <= A001680(n).
+%C A403164 Involutions have all cycles of length at most 2, which are trivially increasing; the 123-avoiding involutions are counted by A001405 (Simion and Schmidt, Prop. 3), so a(n) >= A001405(n).
+%H A403164 Ayman Sulaiman Al Adawi, <a href="/A403164/b403164.txt">Table of n, a(n) for n = 0..41</a>
+%H A403164 Rodica Simion and Frank W. Schmidt, <a href="https://doi.org/10.1016/S0195-6698(85)80052-4">Restricted permutations</a>, European J. Combin. 6 (1985), 383-406.
+%F A403164 Conjectured g.f.: ((1+3*x-2*x^2-7*x^3)/sqrt(1-4*x^2) - (1+x+2*x^2-3*x^3))/(2*x*(1-x)^2).
+%e A403164 For n = 3 the permutations with all cycles increasing are (1)(2)(3) = 123, (1 2)(3) = 213, (1 3)(2) = 321, (1)(2 3) = 132 and (1 2 3) = 231; all but 123 avoid 123, so a(3) = 4.
+%o A403164 (Python)
+%o A403164 from itertools import combinations
+%o A403164 def a(n):
+%o A403164     # Count permutations p of [n] that avoid 123 and whose cycles are all increasing.
+%o A403164     # An increasing cycle of length >= 4 contains a 123, so only cycles of length <= 3 are built.
+%o A403164     def perms(s, p):
+%o A403164         # s = sorted list of elements not yet in a cycle; p[i] = image of i.
+%o A403164         # The smallest element c1 of s starts a cycle with 0, 1 or 2 larger elements.
+%o A403164         if not s: yield p; return
+%o A403164         c1, rest = s[0], s[1:]
+%o A403164         for k in range(min(2, len(rest))+1):
+%o A403164             for c in combinations(rest, k):
+%o A403164                 cyc = (c1, )+c  # the increasing cycle c1 -> c[0] -> ... -> c1
+%o A403164                 for i in range(len(cyc)): p[cyc[i]] = cyc[(i+1) % len(cyc)]
+%o A403164                 yield from perms([x for x in rest if x not in c], p)
+%o A403164     def avoids123(w):
+%o A403164         # m = smallest value so far; s = smallest value that has a smaller value before it;
+%o A403164         # any later value above s completes a 123
+%o A403164         m = s = n+1
+%o A403164         for v in w:
+%o A403164             if v > s: return False
+%o A403164             if v > m: s = min(s, v)
+%o A403164             m = min(m, v)
+%o A403164         return True
+%o A403164     return sum(avoids123(p[1:]) for p in perms(list(range(1, n+1)), [0]*(n+1)))
+%o A403164 print([a(n) for n in range(0, 13)])  # a(0..12) in a few seconds; the time grows like A001680(n)
+%Y A403164 Cf. A000110, A001405, A001680.
+%K A403164 nonn,new
+%O A403164 0,3
+%A A403164 _Ayman Sulaiman Al Adawi_, Dec 03 2026
