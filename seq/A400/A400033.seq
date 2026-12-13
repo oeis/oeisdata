@@ -1,0 +1,51 @@
+%I A400033 #11 Dec 12 2026 21:03:22
+%S A400033 1,2,7,44,486,9493,327020,19882446,2132938597,403766533000,
+%T A400033 134870325267374,79494863675861159,82679455736187523914,
+%U A400033 151737248387427407712486,491386028938390546426841945,2807950331875467239868766977704,28313401786685644801362747238684972
+%N A400033 Number of feedback vertex sets in the n-triangular grid graph; equivalently, number of acyclic induced subgraphs (induced forests) in the n-triangular grid graph.
+%C A400033 The n-triangular grid graph T_n has binomial(n+1, 2) vertices arranged in rows of lengths 1, 2, ..., n, where vertex (r, c) (0 <= c <= r < n) is adjacent to (r, c+1), (r+1, c), and (r+1, c+1) whenever in bounds (with T_0 being the empty graph).
+%C A400033 Complementing a feedback vertex set F yields a subset S = V(T_n) \ F whose induced subgraph T_n[S] contains no cycles.
+%C A400033 Numerical estimate from second finite differences of log(a(n)) gives the per-vertex growth constant lim_{n->infinity} a(n)^(2/(n*(n+1))) = 1.764558...
+%F A400033 A027740(n) <= A192410(n) <= a(n) <= 2^binomial(n+1, 2), with strict inequality A192410(n) < a(n) for n >= 3.
+%F A400033 For n >= 2, a(n) <= 7^t(n) * 2^(binomial(n+1, 2) - 3*t(n)), where t(n) is the maximum number of vertex-disjoint triangles in T_n (since each triangle excludes the all-selected subset).
+%e A400033 Label the vertices of T_n row by row as 1; 2, 3; 4, 5, 6; ...:
+%e A400033 For n = 0, T_0 is the empty graph, so a(0) = 1: {}.
+%e A400033 For n = 1, T_1 = K_1 has 1 vertex and no cycles, so a(1) = 2: {}, {1}.
+%e A400033 For n = 2, T_2 = K_3 has 3 vertices {1, 2, 3}; every subset except {1, 2, 3} induces a forest, so a(2) = 2^3 - 1 = 7: {}, {1}, {2}, {3}, {1, 2}, {1, 3}, {2, 3}.
+%e A400033 For n = 3, T_3 has 6 vertices {1..6} and 4 unit triangles ({1, 2, 3}, {2, 3, 5}, {2, 4, 5}, {3, 5, 6}). The a(3) = 44 acyclic induced subgraphs consist of:
+%e A400033   |S| = 0 (1): {};
+%e A400033   |S| = 1 (6): all 6 singletons;
+%e A400033   |S| = 2 (15): all 15 pairs;
+%e A400033   |S| = 3 (16): all 20 triples except the 4 unit triangles;
+%e A400033   |S| = 4 (6): {1, 2, 4, 6}, {1, 2, 5, 6}, {1, 3, 4, 5}, {1, 3, 4, 6}, {1, 4, 5, 6}, {2, 3, 4, 6};
+%e A400033   |S| >= 5 (0): every subset of 5 or 6 vertices contains a cycle.
+%o A400033 (Python)
+%o A400033 def a(n):
+%o A400033     dp = {(): 1}
+%o A400033     for r in range(n):
+%o A400033         cur = {(st, 0): w for st, w in dp.items()}
+%o A400033         for c in range(r + 1):
+%o A400033             nxt = {}
+%o A400033             for (st, diag), w in cur.items():
+%o A400033                 nd = st[c] if c < r else 0
+%o A400033                 for take in (0, 1):
+%o A400033                     if not take:
+%o A400033                         arr = list(st[:c]) + [0] + list(st[c+1:]) + ([nd] if c < r else [])
+%o A400033                     else:
+%o A400033                         nbs = [x for x in (st[c-1] if c else 0, diag if c else 0, nd) if x]
+%o A400033                         if len(nbs) != len(set(nbs)): continue
+%o A400033                         t = nbs[0] if nbs else max(st + (nd,), default=0) + 1
+%o A400033                         raw = list(st[:c]) + [t] + list(st[c+1:]) + ([nd] if c < r else [])
+%o A400033                         arr = [t if x in nbs else x for x in raw]
+%o A400033                     mp = {0: 0}
+%o A400033                     can = tuple(mp.setdefault(x, len(mp)) for x in arr)
+%o A400033                     key = (can[:-1], can[-1]) if c < r else (can, 0)
+%o A400033                     nxt[key] = nxt.get(key, 0) + w
+%o A400033             cur = nxt
+%o A400033         dp = {st: w for (st, _), w in cur.items()}
+%o A400033     return sum(dp.values())
+%o A400033 print([a(n) for n in range(11)])
+%Y A400033 Cf. A000217, A001006, A027740, A178435, A192410, A360203, A398244, A398245.
+%K A400033 nonn,hard,new
+%O A400033 0,2
+%A A400033 _Shengjie Zhou_, Nov 23 2026

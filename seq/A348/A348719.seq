@@ -1,6 +1,7 @@
-%I A348719 #28 Feb 03 2024 10:17:09
+%I A348719 #46 Dec 12 2026 14:57:15
 %S A348719 1,6,12,18,20,24,30,42,48,60,120,180,240,360,420,480,504,540,630,720,
-%T A348719 840,1080,1260,1440,1680,2160,2520,5040,7560,10080,15120,20160
+%T A348719 840,1080,1260,1440,1680,2160,2520,3780,4320,5040,7560,10080,15120,
+%U A348719 20160,25200,27720,30240,45360,50400,55440,83160,98280,110880,131040,151200,166320,221760,262080,277200,332640,393120,498960,554400,665280,720720,831600
 %N A348719 Numbers k delivering the records in the number of partitions of divisors of k into two sets of size > 1 with an integer arithmetic mean in each set.
 %C A348719 The corresponding record values are 0, 1, 3, 4, 6, 16, 20, 21, 29, 198, 1542, 3448, 9055, 86081, 245107, 245145, 245336, 249208, 250595, 4844170, 31669733, ...
 %e A348719 6 is the smallest number whose set of divisors can be partitioned into two disjoint sets whose arithmetic means are both integers: {1, 3} and {2, 6}.
@@ -24,10 +25,42 @@
 %o A348719                 yield n
 %o A348719                 c = m
 %o A348719 A348719_list = list(islice(A348719_gen(),10)) # _Chai Wah Wu_, Sep 24 2023
+%o A348719 (Python)
+%o A348719 from itertools import count, islice
+%o A348719 from math import isqrt, lcm
+%o A348719 from operator import add
+%o A348719 def A348719_gen():
+%o A348719   best = 0
+%o A348719   yield 1
+%o A348719   for n in count(2):
+%o A348719     lo = [d for d in range(1, isqrt(n)+1) if n%d == 0]
+%o A348719     ds = lo + [n//d for d in lo if d*d != n]
+%o A348719     t, S = len(ds), sum(ds)
+%o A348719     if t < 4 or 2**(t-1) <= best:
+%o A348719       continue
+%o A348719     c = 0
+%o A348719     for k in range(2, t//2+1):
+%o A348719       m = lcm(k, t-k)
+%o A348719       s = next((r for r in range(0, m, k) if (S-r)%(t-k) == 0), None)
+%o A348719       if s is None:
+%o A348719         continue
+%o A348719       ways = [[1]+[0]*(m-1)] + [[0]*m for _ in range(k)]
+%o A348719       for i, d in enumerate(ds, 1):
+%o A348719         h = m - d%m
+%o A348719         for j in range(min(i, k), 0, -1):
+%o A348719           q = ways[j-1]
+%o A348719           ways[j] = list(map(add, ways[j], q[h:]+q[:h]))
+%o A348719       c += ways[k][s] // (2 if 2*k == t else 1)
+%o A348719     if c > best:
+%o A348719       best = c
+%o A348719       yield n
+%o A348719 A348719_list = list(islice(A348719_gen(),34)) # _Gregory Morse_, Dec 11 2026
 %Y A348719 Cf. A348716, A348718.
-%K A348719 nonn,more
+%K A348719 nonn,changed
 %O A348719 1,2
 %A A348719 _Amiram Eldar_, Oct 31 2021
 %E A348719 a(22)-a(23) from _Chai Wah Wu_, Sep 24 2023
 %E A348719 a(24) from _Chai Wah Wu_, Sep 26 2023
-%E A348719 a(25)-a(32) added and definition corrected by _Max Alekseyev_, Feb 01 2024
+%E A348719 a(25)-a(27), a(30)-a(34) added and definition corrected by _Max Alekseyev_, Feb 01 2024
+%E A348719 Missing a(28)-a(29) inserted by _Gregory Morse_, Dec 11 2026
+%E A348719 a(35)-a(56) added by _Jeff Sponaugle_, Dec 12 2026

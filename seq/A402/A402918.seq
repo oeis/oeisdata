@@ -1,0 +1,57 @@
+%I A402918 #11 Dec 12 2026 20:46:15
+%S A402918 1,2,8,57,40,96,209,134,280,457,284,560,801,490,936,1241,752,1408,
+%T A402918 1777,1070,1976,2409,1444,2640,3137,1874,3400,3961,2360,4256,4881,
+%U A402918 2902,5208,5897,3500,6256,7009,4154,7400,8217,4864,8640,9521,5630,9976,10921
+%N A402918 a(n) is the area enclosed by the spirolateral of order k with turn angle 90 degrees, where k is the n-th positive integer not divisible by 4.
+%C A402918 A spirolateral of order k with turn angle theta is traced by repeating step lengths 1, 2, ..., k and rotating the step direction by a fixed angle theta after each step.
+%C A402918 For theta = 90 degrees and k a multiple of 4, every four steps shift the position by the constant vector (-2, -2), of length 2*sqrt(2), so the walk diverges. For k not a multiple of 4, the walk closes into a finite integer-lattice figure.
+%C A402918 Here a(n) is the area in unit squares enclosed by the closed walk (the number of 1 X 1 grid squares with nonzero winding number around the curve).
+%D A402918 M. Gardner, Worm Paths, in Knotted Doughnuts and Other Mathematical Entertainments, W. H. Freeman, New York, 1986, pp. 205-221.
+%D A402918 F. C. Odds, Spirolaterals, Mathematics Teacher, 66 (1973), no. 2, 121-124.
+%H A402918 Wikipedia, <a href="https://en.wikipedia.org/wiki/Spirolateral">Spirolateral</a>.
+%F A402918 Conjecture: a(n) = (16*n^2 - 24*n + 11)/3 if n == 1 (mod 3), (28*n^2 - 82*n + 70)/9 if n == 2 (mod 3), and (16*n^2 - 56*n + 48)/3 if n == 0 (mod 3).
+%F A402918 Conjecture: G.f.: x*(1 + 2*x + 8*x^2 + 54*x^3 + 34*x^4 + 72*x^5 + 41*x^6 + 20*x^7 + 16*x^8)/(1 - x^3)^3.
+%e A402918 Using sample coordinates starting at (0, 0) with step 1 along the positive x-axis and 90-degree left turns:
+%e A402918 For n = 1 (k = 1), step length 1 traces (0, 0) -> (1, 0) -> (1, 1) -> (0, 1) -> (0, 0), enclosing 1 unit square.
+%e A402918 For n = 2 (k = 2), repeating step lengths (1, 2) closes to enclose 2 unit squares.
+%e A402918 For n = 3 (k = 3), repeating step lengths (1, 2, 3) closes after 12 steps to enclose 8 unit squares.
+%o A402918 (Python)
+%o A402918 def spirolateral_90_area(k):
+%o A402918     dirs = [(1, 0), (0, 1), (-1, 0), (0, -1)]
+%o A402918     x = y = h = step = 0
+%o A402918     segs = []
+%o A402918     max_steps = 4 * k
+%o A402918     closed = False
+%o A402918     while step < max_steps:
+%o A402918         length = (step % k) + 1
+%o A402918         dx, dy = dirs[h]
+%o A402918         nx, ny = x + length * dx, y + length * dy
+%o A402918         segs.append((x, y, nx, ny))
+%o A402918         x, y = nx, ny
+%o A402918         h = (h + 1) % 4
+%o A402918         step += 1
+%o A402918         if (x, y) == (0, 0) and h == 0 and (step % k) == 0:
+%o A402918             closed = True
+%o A402918             break
+%o A402918     if not closed:
+%o A402918         return None
+%o A402918     xs = [p for x1, _, x2, _ in segs for p in (x1, x2)]
+%o A402918     ys = [p for _, y1, _, y2 in segs for p in (y1, y2)]
+%o A402918     area = 0
+%o A402918     for ix in range(min(xs) - 1, max(xs) + 1):
+%o A402918         for iy in range(min(ys) - 1, max(ys) + 1):
+%o A402918             px, py = ix + 0.5, iy + 0.5
+%o A402918             w = 0
+%o A402918             for x1, y1, x2, y2 in segs:
+%o A402918                 if x1 == x2 and x1 > px:
+%o A402918                     ymin, ymax = min(y1, y2), max(y1, y2)
+%o A402918                     if ymin < py < ymax:
+%o A402918                         w += 1 if y2 > y1 else -1
+%o A402918             if w != 0:
+%o A402918                 area += 1
+%o A402918     return area
+%o A402918 terms = [spirolateral_90_area(k) for k in range(1, 62) if k % 4 != 0]
+%o A402918 print(terms)
+%K A402918 nonn,easy,new
+%O A402918 1,2
+%A A402918 _Brooklyn Appling_, Nov 29 2026

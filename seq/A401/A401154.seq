@@ -1,0 +1,37 @@
+%I A401154 #31 Dec 12 2026 21:13:45
+%S A401154 0,1,0,0,0,1,1,0,1,0,1,0,1,0,0,1,0,1,0,0,0,0,0,1,0,0,0,1,0,0,1,0,0,0,
+%T A401154 1,1,1,0,1,0,0,0,1,1,0,0,0,1,0,0,0,1,1,0,1,1,0,1,0,0,0,1,1,0,1,0,0,0,
+%U A401154 1,0,0,0,1,1,0,1,0,1,1
+%N A401154 Binary sequence starting with a(0) = 0. For k = 1, 2, 3, ..., append a copy of the first k terms of the sequence with the last bit of the copy complemented.
+%C A401154 The block appended at step k has length k, so it occupies the indices T(k-1)+1, ..., T(k), where T(k) = k*(k+1)/2.
+%C A401154 The last terms of the successive blocks form the complement of the sequence itself: a(T(k)) = 1 - a(k-1).
+%C A401154 Every finite binary word occurs in the sequence as a block of consecutive terms. Proof: suppose a word w occurs. It is followed by some bit c; let k be the length of the prefix of the sequence that ends with this occurrence of wc. Step k appends a copy of that prefix with its last bit complemented, and this copy ends with w followed by 1-c. Hence both w0 and w1 occur, and the claim follows by induction on the length of the word, starting from the empty word.
+%C A401154 In particular the binary expansion of every nonnegative integer occurs, and the sequence is not eventually periodic.
+%C A401154 Let e(n) be the index of the last term of the first run of n consecutive 1's. Then e(1) = 1 and e(n) = T(e(n-1)+2) for n >= 2, giving 1, 6, 36, 741, 276396, 38198065401, ... Proof: every block from the second onward begins with 0, so a run of 1's cannot cross a block boundary, and a run inside a block that avoids the last term of the block is a copy of an earlier run. So the first run of n 1's ends at the last term of the block appended at the first step k for which the prefix of length k ends in n-1 1's followed by 0, and this prefix has length e(n-1)+2.
+%C A401154 For 1 <= L <= 5 the last word of length L to appear is the word of L 1's, so all words of length L occur among the first e(L)+1 terms, that is, the first 2, 7, 37, 742, 276397 terms.
+%C A401154 Let c(n) be the number of 1's among the first n terms. For K >= 0 and 0 <= r <= K, c(1+T(K)+r) = Sum_{k=1..K} c(k) + K - 2*c(K) + c(r).
+%C A401154 The proportion c(N)/N of 1's among the first N terms does not converge: its lim inf is at most 0.397 and its lim sup is at least 0.405.
+%C A401154 Proof. Suppose that U/L = R >= 4, L >= 2*R, and c(j)/j <= b for all L <= j <= U. For L <= j <= U the block appended at step j is a copy of the first j terms with one bit changed, so it contains at most b*j + 1 1's. Let L*U/4 <= N <= U^2/2 and write N = 1+T(k)+r with 0 <= r <= k; then L <= k < U. Bounding the blocks before step L by their total length, which is less than L^2/2, and the initial term together with the incomplete block by k+1, we get c(N) <= b*N + L^2/2 + 2*k + 1. Since N >= L*U/4, L^2/(2*N) <= 2/R; since k <= sqrt(2*N) and N >= L^2, (2*k+1)/N <= 4/sqrt(N) <= 4/L <= 2/R. Hence c(N)/N <= b + 4/R for all L*U/4 <= N <= U^2/2. The new interval has ratio 2*R and its left endpoint is at least 2*L >= 2*(2*R), so the argument can be repeated indefinitely, and the bound increases by at most 4/R + 4/(2*R) + 4/(4*R) + ... = 8/R in total. The same argument with the inequalities reversed gives lower bounds.
+%C A401154 Exact computation with the formula above shows that c(N)/N < 0.3943 for 5*10^11 <= N <= 2*10^15 and c(N)/N > 0.4079 for 2*10^17 <= N <= 8*10^20 (between checkpoints x < y one has c(x)/y <= c(N)/N <= c(y)/x). Both intervals have R = 4000, so 8/R = 0.002, and there are arbitrarily large N with c(N)/N < 0.397 and arbitrarily large N with c(N)/N > 0.405.
+%C A401154 Numerically, for 10^4 <= N <= 10^25 the proportion stays between about 0.38 and 0.42 and oscillates slowly: it is about 0.419 near N = 4.5*10^4, 0.382 near 2.4*10^6, 0.415 near 10^9, 0.383 near 8*10^12, 0.416 near 8*10^18 and 0.384 near 8*10^24.
+%C A401154 Heuristically, the proportion at N = 1+T(m) is a weighted average of the proportions over the first m terms, with weights proportional to k, so the pattern is reproduced each time log N doubles.
+%F A401154 Let T(k) = k*(k+1)/2. Then a(0) = 0 and, for k >= 1, a(T(k-1) + j) = a(j-1) for 1 <= j < k, and a(T(k)) = 1 - a(k-1).
+%e A401154 The initial 0 and the first eight appended blocks are
+%e A401154   0 | 1 | 00 | 011 | 0101 | 01001 | 010000 | 0100010 | 01000111.
+%e A401154 At the start of step 3 the sequence constructed so far is 0100. Its first three terms form 010, so the block appended at this step is 011.
+%e A401154 The word 11 first occurs at the end of the block 011. Since 110 then occurs as a(5..7) and the prefix ending there has length 8, the block appended at step 8 ends in 111.
+%o A401154 (Python)
+%o A401154 def first_terms(count):
+%o A401154     word = [0]
+%o A401154     k = 1
+%o A401154     while len(word) < count:
+%o A401154         block = word[:k]
+%o A401154         block[-1] = 1 - block[-1]
+%o A401154         word.extend(block)
+%o A401154         k += 1
+%o A401154     return word[:count]
+%o A401154 print(first_terms(79))
+%Y A401154 Cf. A000217, A010060, A030190.
+%K A401154 nonn,easy,new
+%O A401154 0
+%A A401154 _Buyun Shentu_, Nov 29 2026
