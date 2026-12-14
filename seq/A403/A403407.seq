@@ -1,0 +1,35 @@
+%I A403407 #21 Dec 13 2026 18:47:04
+%S A403407 1,1,1,2,2,5,2,9,5,9,5,22,5,32,9,14,17,59,10,80,16,31,26,133,18,99,40,
+%T A403407 85,40,265,17,334,85,110,87,154,48,597,122,187,91,848,45,1022,156,202,
+%U A403407 237,1406,109,947,174,480,291,2244,159,795,304,738,557,3473,112
+%N A403407 Number of partitions of n such that n together with all parts is pairwise coprime.
+%C A403407 A part equal to 1 may be repeated since gcd(1, k) = 1 for all positive integers k, whereas any part > 1 has to be coprime to n and pairwise coprime with the other parts.
+%H A403407 Alois P. Heinz, <a href="/A403407/b403407.txt">Table of n, a(n) for n = 0..500</a>
+%F A403407 a(p) = A327516(p) = A051424(p) - 1 for prime p.
+%e A403407 For n = 6, the 2 valid partitions are 5+1 and 1+1+1+1+1+1 (partitions using 2, 3, 4, or 6 are excluded because gcd(6, k) > 1 or parts share a common factor > 1).
+%e A403407 For n = 4, the 2 valid partitions are 3+1 and 1+1+1+1 (2+2 has gcd(2,2) = 2 and 2+1+1 has gcd(4,2) = 2).
+%p A403407 b:= proc(n, i, s) option remember; `if`(n=0 or i=1, 1, `if`(i<2, 0, (f->
+%p A403407       b(n, i-1, select(x->is(x<i), s))+`if`(i<=n and f intersect s={},
+%p A403407       b(n-i, i-1, select(x->is(x<i), s union f)), 0))({ifactors(i)[2][.., 1][]})))
+%p A403407     end:
+%p A403407 a:= n-> b(n$2, {ifactors(n)[2][.., 1][]}):
+%p A403407 seq(a(n), n=0..60);  # _Alois P. Heinz_, Dec 09 2026
+%o A403407 (Python)
+%o A403407 import math
+%o A403407 def count_parts(n, start, remaining, chosen):
+%o A403407     # Counting only 1s for the remaining sum always gives 1 valid partition.
+%o A403407     total = 1
+%o A403407     for part in range(min(start, remaining), 1, -1):
+%o A403407         if math.gcd(part, n) == 1 and all(math.gcd(part, x) == 1 for x in chosen):
+%o A403407             chosen.append(part)
+%o A403407             total += count_parts(n, part - 1, remaining - part, chosen)
+%o A403407             chosen.pop()
+%o A403407     return total
+%o A403407 def a(n):
+%o A403407     return count_parts(n, n - 1, n, [])
+%o A403407 print([a(n) for n in range(61)])
+%Y A403407 Cf. A051424, A327516.
+%K A403407 nonn,new
+%O A403407 0,4
+%A A403407 _Robert Bilinski_, Dec 08 2026
+%E A403407 a(31)-a(60) from _Alois P. Heinz_, Dec 09 2026

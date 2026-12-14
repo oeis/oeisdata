@@ -1,0 +1,46 @@
+%I A403234 #6 Dec 13 2026 17:22:55
+%S A403234 0,1,0,0,1,1,1,1,2,3,6,9,15,24,41,69,128,232,437,819,1559,2956,5674,
+%T A403234 10897,21139,41197,80934,159777,317393,632981,1267782,2546893,5132135,
+%U A403234 10366393,20989925,42590714,86606762,176465116,360275805,736951201,1510264543
+%N A403234 Number of centered series-reduced trees with n nodes.
+%C A403234 A series-reduced tree has no node of degree 2. A tree is centered if repeatedly removing all its leaves ends with a single node, and bicentered if it ends with a single edge.
+%C A403234 Every tree is either centered or bicentered, so A000014(n) - a(n) is the number of bicentered series-reduced trees with n nodes, in the same way that A000676 and A000677 split A000055.
+%H A403234 Pietro Tiaraju Giavarina dos Santos, <a href="/A403234/b403234.txt">Table of n, a(n) for n = 0..300</a>
+%F A403234 G.f.: x + Sum_{h>=1} x*(E(Q_{h-1}) - E(Q_{h-2}) - D_{h-1}*E(Q_{h-2}) - (D_{h-1}(x)^2 + D_{h-1}(x^2))/2), where Q_{-1} = 0, Q_0 = x and Q_h = x*(E(Q_{h-1}) - Q_{h-1}) is the g.f. of planted series-reduced trees of height at most h (no node has exactly one child), D_h = Q_h - Q_{h-1}, and E(f)(x) = exp(Sum_{k>=1} f(x^k)/k) is the Euler transform.
+%e A403234 a(6) = 1: the two series-reduced trees with 6 nodes are the star K_{1,5}, which is centered, and the tree with two adjacent nodes of degree 3, which is bicentered.
+%e A403234 a(8) = 2: the star K_{1,7} and the caterpillar whose three internal nodes, all of degree 3, form a path; its center is the middle one. The other two series-reduced trees with 8 nodes have two adjacent internal nodes, of degrees 3 and 5 or 4 and 4, and are bicentered.
+%o A403234 (Python)
+%o A403234 def euler(f, N):  # multiset (Euler) transform of f, with f[0] = 0
+%o A403234     c = [0] * (N + 1)
+%o A403234     for d in range(1, N + 1):
+%o A403234         for k in range(d, N + 1, d):
+%o A403234             c[k] += d * f[d]
+%o A403234     b = [1] + [0] * N
+%o A403234     for n in range(1, N + 1):
+%o A403234         b[n] = sum(c[k] * b[n - k] for k in range(1, n + 1)) // n
+%o A403234     return b
+%o A403234 def pairs(D, N):  # unordered pairs {u, v} of planted trees counted by D
+%o A403234     return [(sum(D[i] * D[n - i] for i in range(n + 1)) + (D[n // 2] if n % 2 == 0 else 0)) // 2
+%o A403234             for n in range(N + 1)]
+%o A403234 def centered_bicentered(N):
+%o A403234     # Q = planted series-reduced trees of height <= h-1 (no node has exactly one child), by nodes
+%o A403234     x = [0, 1] + [0] * (N - 1)
+%o A403234     Q2, Q = [0] * (N + 1), x          # heights <= h-2 and <= h-1
+%o A403234     cen, bic = x[:], [0] * (N + 1)    # the single node is centered
+%o A403234     for h in range(1, N // 2 + 1):
+%o A403234         E, E2 = euler(Q, N), euler(Q2, N)
+%o A403234         D = [a - b for a, b in zip(Q, Q2)]                    # height exactly h-1
+%o A403234         DE2 = [sum(D[i] * E2[n - i] for i in range(n + 1)) for n in range(N + 1)]
+%o A403234         P = pairs(D, N)
+%o A403234         # center of radius h: at least two branches of height h-1, and not exactly two branches
+%o A403234         for n in range(1, N + 1):
+%o A403234             cen[n] += E[n - 1] - E2[n - 1] - DE2[n - 1] - P[n - 1]
+%o A403234         # central edge joining two planted trees of height h-1
+%o A403234         bic = [b + p for b, p in zip(bic, P)]
+%o A403234         Q2, Q = Q, [0] + [e - q for e, q in zip(E[:N], Q[:N])]  # next height: x*(E - Q)
+%o A403234     return cen, bic
+%o A403234 print(centered_bicentered(40)[0])
+%Y A403234 Cf. A000014, A000055, A000676, A000677, A001678.
+%K A403234 nonn,unreviewed,new
+%O A403234 0,9
+%A A403234 _Pietro Tiaraju Giavarina dos Santos_, Dec 05 2026

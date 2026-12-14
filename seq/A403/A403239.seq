@@ -1,0 +1,46 @@
+%I A403239 #10 Dec 13 2026 19:47:21
+%S A403239 1,2,3,8,13,21,40,63,99,167,259,393,621,934,1386,2104,3093,4502,6633,
+%T A403239 9572,13703,19746,28046,39580,56044,78534,109459,152774,211569,291673,
+%U A403239 402198,551242,752612,1027042,1394749,1887787,2552790,3438313,4617448,6193807,8280564
+%N A403239 Number of S_4-symmetric strictly distinct 4-dimensional vector partitions of (n, n, n, n).
+%C A403239 Counts 4-dimensional vector partitions of (n, n, n, n) into strictly distinct nonzero parts in (nonnegative integers)^4 that are invariant under all 24 coordinate permutations of the symmetric group S_4.
+%C A403239 Equivalently, the number of factorizations of (p*q*r*s)^n into strictly distinct factors > 1 invariant under any permutation of the four distinct primes {p, q, r, s}.
+%C A403239 Every S_4-symmetric strictly distinct vector partition is a union of distinct complete S_4 coordinate-permutation orbits. For an orbit of size k whose elements each have coordinate sum s = c_1 + c_2 + c_3 + c_4, the orbit sum is (k*s/4, k*s/4, k*s/4, k*s/4), so the orbit has weight w = k*s/4. The number of available orbits of weight w is A402434(w), and each orbit can be chosen at most once.
+%C A403239 This is the 4-dimensional (S_4) step in the strict symmetric vector partition hierarchy, continuing A000009 (1D strict), A399578 (2D strict S_2-symmetric), and A398347 (3D strict S_3-symmetric), and the strictly distinct counterpart of A402498.
+%C A403239 Unlike A144677, which restricts parts to nonzero binary vectors in {0, 1}^4 (squarefree factors of p*q*r*s) and allows orbit multiplicity, this sequence allows arbitrary nonnegative integer components while forbidding repeated parts.
+%D A403239 P. A. MacMahon, Combinatory Analysis, Cambridge Univ. Press, London and New York, Vol. 2, 1916.
+%H A403239 Jishnu Babu Ranitha, <a href="/A403239/b403239.txt">Table of n, a(n) for n = 0..1000</a>
+%H A403239 Jishnu Babu Ranitha, <a href="/A403239/a403239.txt">Python Program</a>
+%F A403239 G.f.: Product_{w>=1} (1 + x^w)^A402434(w).
+%F A403239 G.f.: F(x) / F(x^2), where F(x) = Sum_{n>=0} A402498(n)*x^n = Product_{w>=1} 1 / (1 - x^w)^A402434(w) is the generating function of unrestricted S_4-symmetric 4-dimensional vector partitions of (n, n, n, n).
+%F A403239 a(n) = A402498(n) - Sum_{j=1..floor(n/2)} a(n - 2*j) * A402498(j) for n >= 1, with a(0) = 1.
+%F A403239 a(n) = (1/n) * Sum_{k=1..n} b(k) * a(n - k) for n >= 1 with a(0) = 1, where b(k) = Sum_{d|k} (-1)^(k/d - 1) * d * A402434(d).
+%e A403239 a(0) = 1: the empty partition.
+%e A403239 a(1) = 2: the A402434(1) = 2 weight-1 orbits:
+%e A403239   - {(1,1,1,1)} (orbit A);
+%e A403239   - {(1,0,0,0), (0,1,0,0), (0,0,1,0), (0,0,0,1)} (orbit B).
+%e A403239 a(2) = 3:
+%e A403239   - 2 single weight-2 orbits: {(2,2,2,2)} and {(2,0,0,0), (0,2,0,0), (0,0,2,0), (0,0,0,2)};
+%e A403239   - 1 union of the two weight-1 orbits: A union B.
+%e A403239   (Unlike A144677, where A144677(2) = 3 includes repeated orbits 2*A and 2*B, repeated orbits are excluded here.)
+%e A403239 a(3) = 8:
+%e A403239   - 4 single weight-3 orbits: {(3,3,3,3)}, orbit of (3,0,0,0), orbit of (1,1,1,0), and orbit of (1,1,0,0);
+%e A403239   - 4 unions of a weight-1 orbit (A or B) with a weight-2 orbit ({(2,2,2,2)} or orbit of (2,0,0,0)).
+%t A403239 (* Fast exact recurrence via g = Sum_{w>=1} A402434(w)*x^w *)
+%t A403239 nmax = 40;
+%t A403239 g = x/(1 - x) + x*(1 + x + 2*x^2)/((1 - x^3)*(1 - x^4)) + x^3/((1 - x^3)*(1 - x^6)) + x^9*(1 + 2*x^3 + 3*x^6)/((1 - x^6)*(1 - x^9)*(1 - x^12)) + x^36/((1 - x^6)*(1 - x^12)*(1 - x^18)*(1 - x^24));
+%t A403239 c = Rest[CoefficientList[Series[g, {x, 0, nmax}], x]];
+%t A403239 b = Table[DivisorSum[k, (-1)^(k/# - 1)*#*c[[#]] &], {k, nmax}];
+%t A403239 a = ConstantArray[0, nmax + 1]; a[[1]] = 1;
+%t A403239 Do[a[[n + 1]] = Dot[b[[1 ;; n]], Reverse[a[[1 ;; n]]]] ~Quotient~ n, {n, 1, nmax}];
+%t A403239 a
+%t A403239 (* Alternative: direct generating function product *)
+%t A403239 CoefficientList[Series[Product[(1 + x^w)^c[[w]], {w, 1, nmax}], {x, 0, nmax}], x]
+%t A403239 (* Alternative: direct orbit enumeration, independent of g *)
+%t A403239 c2 = ConstantArray[1, nmax];
+%t A403239 Do[Do[If[First[p] != Last[p], w = Length[Permutations[p]]*s/4; If[w <= nmax, c2[[w]]++]], {p, PadRight[#, 4] & /@ IntegerPartitions[s, 4]}], {s, 1, nmax}];
+%t A403239 CoefficientList[Series[Product[(1 + x^w)^c2[[w]], {w, 1, nmax}], {x, 0, nmax}], x]
+%Y A403239 Cf. A000009, A144677, A219561, A398347, A399303, A399578, A402434, A402498.
+%K A403239 nonn,easy,new
+%O A403239 0,2
+%A A403239 _Jishnu Babu Ranitha_, Dec 05 2026

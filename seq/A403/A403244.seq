@@ -1,0 +1,58 @@
+%I A403244 #11 Dec 13 2026 20:02:40
+%S A403244 1,1,1,1,1,2,1,1,1,2,1,4,1,2,2,1,1,4,1,4,2,2,1,8,1,2,1,4,1,6,1,1,2,2,
+%T A403244 2,14,1,2,2,8,1,6,1,4,4,2,1,16,1,4,2,4,1,8,2,8,2,2,1,18,1,2,4,1,2,6,1,
+%U A403244 4,2,6,1,46,1,2,4,4,2,6,1,16,1,2,1,18
+%N A403244 Number of acyclic orientations of the complete multipartite graph K_{e_1, e_2, ..., e_k}, where n = Product_{i=1..k} p_i^{e_i} is the prime factorization of n.
+%C A403244 Let n = Product_{i=1..k} p_i^{e_i}. The sequence counts the acyclic orientations of the complete multipartite graph G(n) = K_{e_1,...,e_k}, in which the i-th part is an independent set of size e_i. G(n) has Omega(n) = A001222(n) vertices, and a(1) = 1 (the empty graph has one orientation).
+%C A403244 a(n) depends only on the multiset of exponents, so a(n) = a(A046523(n)). (A025487 lists the smallest number with each prime signature.)
+%C A403244 By Stanley's theorem (1973), the number of acyclic orientations of a graph G is (-1)^|V(G)| * chi_G(-1). Write the chromatic polynomial of G(n) in the falling-factorial basis, chi_{G(n)}(y) = Sum_j c_j * (y)_j, where (y)_j = y*(y-1)*...*(y-j+1). Then c_j = [y^j] Product_{i=1..k} P_{e_i}(y), with P_e(y) = Sum_{m=1..e} Stirling2(e,m) * y^m. Since (-1)_j = (-1)^j * j!, this gives a(n) = |Sum_j (-1)^j * j! * c_j|.
+%C A403244 Let k = omega(n) = A001221(n). Each P_{e_i}(y) is divisible by y, so c_j = 0 for j < k. Since j! is divisible by k! for j >= k, it follows that A001221(n)! divides a(n) for all n >= 1.
+%C A403244 a(n) is odd if and only if n is in A000961 (1 or a prime power). In that case G(n) has no edges and a(n) = 1.
+%C A403244 Special cases:
+%C A403244 - For squarefree n with k prime factors (A005117), G(n) = K_k, so a(n) = k!.
+%C A403244 - For n = p^a * q with p, q distinct primes and a >= 1, G(n) = K_{a,1} is a star with a edges, so a(n) = 2^a.
+%C A403244 - For n = p^a * q^b with p, q distinct and a, b >= 1, G(n) = K_{a,b}, so a(n) = A099594(a,b), the poly-Bernoulli number B_a^{(-b)} (see Cameron, Glass, Rekvényi, Schumacher, arXiv:1412.3685).
+%D A403244 R. P. Stanley, Acyclic orientations of graphs, Discrete Math. 5 (1973), 171-178.
+%H A403244 Jishnu Babu Ranitha, <a href="/A403244/b403244.txt">Table of n, a(n) for n = 1..10000</a>
+%H A403244 P. J. Cameron, C. A. Glass, K. Rekvényi, and R. U. Schumacher, <a href="https://arxiv.org/abs/1412.3685">Acyclic orientations and poly-Bernoulli numbers</a>, arXiv:1412.3685 [math.CO], 2014-2022.
+%H A403244 Zhiyang Sun, <a href="https://arxiv.org/abs/2605.04006">Saddle-Point Asymptotics for Chromatic and Tutte Polynomial Evaluations of Complete Multipartite Graphs</a>, arXiv:2605.04006 [math.CO], 2026.
+%F A403244 a(n) = (-1)^Omega(n) * Sum_{j=omega(n)..Omega(n)} (-1)^j * j! * [y^j] Product_{i=1..omega(n)} P_{e_i}(y) for n > 1 with a(1) = 1, where omega(n) = A001221(n), Omega(n) = A001222(n), and P_e(y) = Sum_{m=1..e} A008277(e, m) * y^m (Touchard polynomial).
+%F A403244 Since a(n) > 0, the prefactor (-1)^Omega(n) restores positivity, so a(n) equals the absolute value of the sum (used in the programs below).
+%F A403244 a(p^a * q^b) = A099594(a, b) for distinct primes p, q and a, b >= 1.
+%F A403244 A001221(n)! | a(n) for all n >= 1.
+%e A403244 a(6) = 2: 6 = 2 * 3 gives K_{1,1} = K_2, which has 2! = 2 acyclic orientations.
+%e A403244 a(12) = 4: 12 = 2^2 * 3 gives K_{2,1} = P_3 (path on 3 vertices with 2 edges), which has 2^2 = 4 acyclic orientations.
+%e A403244 a(30) = 6: 30 = 2 * 3 * 5 gives K_{1,1,1} = K_3, which has 3! = 6 acyclic orientations.
+%e A403244 a(36) = 14: 36 = 2^2 * 3^2 gives K_{2,2} = C_4, which has 2^4 - 2 = 14 acyclic orientations.
+%e A403244 a(60) = 18: 60 = 2^2 * 3 * 5 gives K_{2,1,1} (K_4 minus one edge, 5 edges); P_2(y)*P_1(y)^2 = (y + y^2)*y^2 = y^3 + y^4, giving -3! + 4! = 18 (divisible by 3! = 6).
+%e A403244 a(72) = 46: 72 = 2^3 * 3^2 gives K_{3,2}, with A099594(3, 2) = 46 acyclic orientations.
+%t A403244 a[1] = 1;
+%t A403244 a[n_] := Module[{exps = FactorInteger[n][[All, 2]], poly, deg},
+%t A403244   poly = Expand[Product[Sum[StirlingS2[e, m]*y^m, {m, 1, e}], {e, exps}]];
+%t A403244   deg = Exponent[poly, y];
+%t A403244   Abs[Sum[(-1)^j * j! * Coefficient[poly, y, j], {j, Length[exps], deg}]]
+%t A403244 ];
+%t A403244 Table[a[n], {n, 1, 84}]
+%o A403244 (Python)
+%o A403244 from math import factorial
+%o A403244 from sympy import factorint
+%o A403244 from sympy.functions.combinatorial.numbers import stirling
+%o A403244 def a(n):
+%o A403244     if n == 1:
+%o A403244         return 1
+%o A403244     poly = [1]
+%o A403244     for e in factorint(n).values():
+%o A403244         pe = [0] + [int(stirling(e, m)) for m in range(1, e + 1)]
+%o A403244         nxt = [0] * (len(poly) + len(pe) - 1)
+%o A403244         for i, c1 in enumerate(poly):
+%o A403244             if c1:
+%o A403244                 for j, c2 in enumerate(pe):
+%o A403244                     nxt[i + j] += c1 * c2
+%o A403244         poly = nxt
+%o A403244     return abs(sum((-1)**j * factorial(j) * c for j, c in enumerate(poly)))
+%o A403244 print([a(n) for n in range(1, 85)])
+%Y A403244 Cf. A000961, A001221, A001222, A005117, A008277, A025487, A046523.
+%Y A403244 Cf. A099594, A267383, A372084, A372326, A372395.
+%K A403244 nonn,easy,new
+%O A403244 1,6
+%A A403244 _Jishnu Babu Ranitha_, Dec 05 2026

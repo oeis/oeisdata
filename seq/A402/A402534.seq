@@ -1,0 +1,39 @@
+%I A402534 #13 Dec 13 2026 14:31:20
+%S A402534 3,4,6,12,8,14,12,22,8,28,20,36,16,32,22,42,22,50,30,60,18,56,32,72,
+%T A402534 26,56,40,94,36,76,48,86,28,86,60,100,40,94,56,118,42,122,56,120,42,
+%U A402534 114,78,148,50,126,64,154,64,148,78,136,56,158,90,182,62,152,78
+%N A402534 Number of billiard (light) paths in a regular hexagon from a fixed corner to a corner, meeting no corner in between, with exactly n reflections.
+%C A402534 By unfolding, such a path is a straight segment from the start to a vertex of the hexagonal tiling with no tiling vertex on it; n counts the hexagon edges crossed.
+%C A402534 These are the short trajectories of D. Fuchs in the regular hexagon, counted by number of reflections. Fuchs's gcd rule (Section 2.3) gives which corners a trajectory from a corner reaches, not the number of paths; the counts here come from that rule by enumeration.
+%C A402534 Counting the two sides from the starting corner as well would give a(0) = 5; they are not counted here.
+%H A402534 D. Fuchs, <a href="https://doi.org/10.1007/s40598-020-00170-8">Billiard Trajectories in Regular Polygons and Geodesics on Regular Polyhedra</a>, Arnold Math. J. 7 (2021), 493-517, Section 2.3.
+%e A402534 a(0) = 3: the two short diagonals and the long diagonal from the starting corner (the two sides lie on the boundary and are not counted).
+%o A402534 (Python)
+%o A402534 from fractions import Fraction as F
+%o A402534 from math import gcd, floor
+%o A402534 def hexagon(R, nmax):  # triangular-lattice coords; centers (u-v)%3==0, tiling vertices otherwise
+%o A402534     center = lambda u, v: (u - v) % 3 == 0
+%o A402534     cnt = [0]*(nmax+1); P = (1, 0)
+%o A402534     for du in range(-R, 0):
+%o A402534         for dv in range(-R, R):
+%o A402534             if not dv < -du: continue  # directions inside the corner's 120-degree wedge
+%o A402534             if center(P[0]+du, P[1]+dv): continue
+%o A402534             g = gcd(du, dv)
+%o A402534             if any(not center(P[0]+du*j//g, P[1]+dv*j//g) for j in range(1, g)): continue  # no corner in between
+%o A402534             n = 0
+%o A402534             for (a, b), al in (((1, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 1), (1, 0))):
+%o A402534                 f0 = a*P[0] + b*P[1]; df = a*du + b*dv
+%o A402534                 lo, hi = sorted((f0, f0 + df)); det = a*al[1] - b*al[0]
+%o A402534                 for k in range(lo+1, hi):
+%o A402534                     t = F(k - f0, df); s = al[0]*(P[0]+t*du) + al[1]*(P[1]+t*dv)
+%o A402534                     if s.denominator == 1: continue
+%o A402534                     pt = lambda sv: (F(k*al[1]-b*sv, det), F(a*sv-k*al[0], det))
+%o A402534                     e1, e2 = pt(floor(s)), pt(floor(s)+1)
+%o A402534                     if not center(int(e1[0]), int(e1[1])) and not center(int(e2[0]), int(e2[1])): n += 1  # crossed a hexagon edge
+%o A402534             if n <= nmax: cnt[n] += 1
+%o A402534     return cnt
+%o A402534 print(hexagon(160, 60))
+%Y A402534 Cf. A000010 (for a square, the analogous count is phi(n+2)).
+%K A402534 nonn,new
+%O A402534 0,1
+%A A402534 _Scott M. Foltz_, Nov 20 2026

@@ -1,0 +1,41 @@
+%I A397527 #30 Dec 13 2026 20:46:48
+%S A397527 1,1,1,2,3,5,8,12,19,31,48,77,125,201,323,527,849,1383,2247,3664,5971,
+%T A397527 9775,15977,26210,43008,70714,116321,191689,316035,521738,861864,
+%U A397527 1425126,2357969,3904707,6469785,10727661,17797861,29546410,49077041,81564766,135628467
+%N A397527 Number of trees on n unlabeled nodes in which every leaf is a peripheral node.
+%C A397527 A node is peripheral if its eccentricity equals the diameter of the tree.
+%C A397527 Equivalently, all leaves are at the same distance from the center of the tree (a node or an edge), or every node lies on a longest path.
+%C A397527 This is the unrooted analog of A048816.
+%H A397527 Pietro Tiaraju Giavarina dos Santos, <a href="/A397527/b397527.txt">Table of n, a(n) for n = 1..300</a>
+%F A397527 a(n) <= A000055(n), with equality for n <= 5.
+%F A397527 G.f.: x + Sum_{h>=0} ((L_h(x)^2 + L_h(x^2))/2 + x*(E(L_h)(x) - 1 - L_h(x))), where L_0(x) = x, L_h(x) = x*(E(L_{h-1})(x) - 1) is the g.f. of rooted trees with every leaf at height h (column h of A244925), and E(f)(x) = exp(Sum_{k>=1} f(x^k)/k) is the Euler transform. The first part of each summand counts the trees whose center is an edge and whose diameter is 2h+1; the second counts those whose center is a node and whose radius is h+1.
+%e A397527 a(6) = 5: of the 6 trees on 6 nodes, only the spider with legs of lengths 2, 2 and 1 fails. Its diameter is 4, but the leaf at the end of the short leg has eccentricity 3.
+%o A397527 (Python)
+%o A397527 def euler(f, N):  # multiset (Euler) transform of f, with f[0] = 0
+%o A397527     c = [0] * (N + 1)
+%o A397527     for d in range(1, N + 1):
+%o A397527         for k in range(d, N + 1, d):
+%o A397527             c[k] += d * f[d]
+%o A397527     b = [1] + [0] * N
+%o A397527     for n in range(1, N + 1):
+%o A397527         b[n] = sum(c[k] * b[n - k] for k in range(1, n + 1)) // n
+%o A397527     return b
+%o A397527 def a_list(N):
+%o A397527     a = [0, 1] + [0] * (N - 1)                 # the single node
+%o A397527     L = [0, 1] + [0] * (N - 1)                 # L = rooted trees with every leaf at depth h (A244925); h = 0
+%o A397527     for h in range(N):
+%o A397527         if 2 * h + 2 > N:
+%o A397527             break
+%o A397527         E = euler(L, N)
+%o A397527         for n in range(2, N + 1):
+%o A397527             # bicentered, diameter 2h+1: an unordered pair of trees from L joined at their roots
+%o A397527             a[n] += (sum(L[i] * L[n - i] for i in range(n + 1)) + (L[n // 2] if n % 2 == 0 else 0)) // 2
+%o A397527             # centered, radius h+1: a center with at least two branches from L
+%o A397527             a[n] += E[n - 1] - L[n - 1]
+%o A397527         L = [0, 0] + E[1:N]                    # next level: a root with at least one branch from L
+%o A397527     return a[1:]
+%o A397527 print(a_list(41))
+%Y A397527 Cf. A000055, A048816, A244925, A399096, A399148.
+%K A397527 nonn,unreviewed,new
+%O A397527 1,4
+%A A397527 _Pietro Tiaraju Giavarina dos Santos_, Dec 05 2026
