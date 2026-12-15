@@ -1,0 +1,44 @@
+%I A402934 #13 Dec 14 2026 13:41:45
+%S A402934 0,1,3,7,13,21,31,43,55,71,89,109,131,155,179,207,237,269,305,341,381,
+%T A402934 421,463,507,553,601,649,701,757,815,875,935,995,1059,1125,1195,1267,
+%U A402934 1339,1411,1483,1561,1641,1721,1803,1887,1975,2063,2155,2251,2347,2443,2543,2645,2749
+%N A402934 Sum of the n smallest values of Euler's totient function on the odd squarefree positive integers, counted with multiplicity.
+%C A402934 The odd squarefree positive integers r = 1, 3, 5, 7, 11, 13, 15, 17, 19, 21, ... (A056911) have phi(r) = 1, 2, 4, 6, 10, 12, 8, 16, 18, 12, ... . Let d(j) be the j-th smallest of these phi-values, counted with multiplicity (the analog of A007614 for odd squarefree arguments). The empty sum gives a(0) = 0.
+%C A402934 Different r can have the same phi(r); the smallest case is phi(13) = phi(21) = 12, so d(7) = d(8) = 12. A049225 lists the distinct values of d(j) and includes 12 only once. A049200 gives phi of all squarefree numbers in increasing order of the argument, so an odd squarefree r and 2r both contribute their common phi-value.
+%C A402934 A402933(n) is the minimum number of roots to remove from the set of all complex roots of unity of order at most n so that the remaining roots sum to zero; there are phi(r) roots of exact order r. With M(n) = A002321(n), the Mertens function, it is proved in the notes file that A402933(n) = a(|M(n)|), that every term of this sequence occurs in A402933 infinitely often, and that the k-th strict record value of A402933 is a(k), first reached at n = A051402(k), the least n with |M(n)| = k (see A402933).
+%C A402934 For squarefree r, phi(r) is the product of p-1 over the primes p dividing r, so the d(j) are the products of p-1 over finite sets of distinct odd primes p, the empty set giving 1. Bateman (1972), in his equation (3.5), showed that the number of multisets of odd primes whose product of p-1 is at most x is asymptotic to an explicit constant times x. Restricting to sets of distinct primes, the number of j with d(j) <= x is asymptotic to x/2, so d(j) ~ 2j; this deduction from Bateman's count is proved in the notes file.
+%H A402934 Alper Ferudun, <a href="/A402934/b402934.txt">Table of n, a(n) for n = 0..550</a>
+%H A402934 Paul T. Bateman, <a href="https://doi.org/10.4064/aa-21-1-329-345">The distribution of values of the Euler function</a>, Acta Arith. 21 (1972), 329-345.
+%H A402934 Alper Ferudun, <a href="/A402933/a402933_2.txt">Notes, proofs and sources</a> (for A402933).
+%F A402934 a(n) - a(n-1) = d(n) for n >= 1.
+%F A402934 a(n) ~ n^2.
+%e A402934 The odd squarefree numbers 1, 3, 5, 7, 15, 11 (9 is not squarefree) have the six smallest phi-values 1, 2, 4, 6, 8, 10, so a(6) = 1 + 2 + 4 + 6 + 8 + 10 = 31. The next two phi-values are both 12, from phi(13) = 12 and phi(21) = (3-1)*(7-1) = 12, so a(7) = 31 + 12 = 43 and a(8) = 43 + 12 = 55.
+%o A402934 (Python)
+%o A402934 from bisect import bisect_right
+%o A402934 from itertools import accumulate
+%o A402934 from sympy import sieve
+%o A402934 def sums(n):
+%o A402934     for bound in (2 * n, 4 * n):
+%o A402934         factors = [p - 1 for p in sieve.primerange(7, bound + 2)]
+%o A402934         values = [1] + factors
+%o A402934         pending = [(0, 1)]
+%o A402934         for start, prefix in pending:
+%o A402934             for j in range(start + 1, len(factors)):
+%o A402934                 product = prefix * factors[j - 1]
+%o A402934                 limit = bound // product
+%o A402934                 if factors[j] > limit:
+%o A402934                     break
+%o A402934                 for f in factors[j:bisect_right(factors, limit)]:
+%o A402934                     values.append(product * f)
+%o A402934                 pending.append((j, product))
+%o A402934         for f in (5 - 1, 3 - 1):
+%o A402934             values.sort()
+%o A402934             for v in values[:bisect_right(values, bound // f)]:
+%o A402934                 values.append(f * v)
+%o A402934         if len(values) >= n:
+%o A402934             return accumulate(sorted(values)[:n], initial=0)
+%o A402934 print(", ".join(map(str, sums(53))))
+%Y A402934 Cf. A000010, A002321, A007614, A049200, A049225, A051402, A056911, A402933.
+%K A402934 nonn,new
+%O A402934 0,3
+%A A402934 _Alper Ferudun_, Nov 30 2026

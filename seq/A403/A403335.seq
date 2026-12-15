@@ -1,0 +1,33 @@
+%I A403335 #4 Dec 14 2026 22:10:23
+%S A403335 7,11,17,19,29,41,53,79,191,42979,277829,35718901
+%N A403335 Primes p >= 7 for which the iteration of K_4(u) = (u^3 - 21*u)/20 on GF(p) collapses every element into {-1, 0, 1}.
+%C A403335 Over Z, 20*(K(u) - 1) = (u + 1)*(u + 4)*(u - 5) and 20*(K(u) + 1) = (u - 1)*(u - 4)*(u + 5), so {-1, 0, 1} is invariant: 0 is fixed and {1, -1} is a 2-cycle.
+%C A403335 The 2-periodic points satisfy 20^4*(K(K(u)) - u) = u*(u^2 - 1)*(u^2 - 41)*(u^4 - 21*u^2 + 400), with D_fix = 4^2 + 5^2 = 41 and 2-cycle discriminants 5^3 - 4^3 = 61 and 1 - 20 = -19. Hence every term p satisfies Kronecker(41, p) <= 0 and min(Kronecker(61, p), Kronecker(-19, p)) <= 0.
+%C A403335 No other terms below 2*10^8 (exhaustive search); a bounded-step orbit scan up to 2*10^9 found no further terms.
+%H A403335 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23420627">Unital Collapse Primes in Arithmetic Dynamics: Total Backward-Orbit Collapse for T(x) = (x^2 - 2)^2 mod p, Galois Stratification, and Fermat-Totient Asymptotics</a>, Zenodo preprint (2026).
+%H A403335 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23856837">Total-Collapse Primes of Polynomial Maps over GF(p): Eighteen Families and Two Related Sequences</a>, Zenodo preprint (2026); <a href="https://github.com/Nondual-Observer/total-collapse-primes-oeis">GitHub verification suite</a>.
+%F A403335 p is in the sequence iff #{x in {0..p-1} : K_4^(p)(x) in {-1, 0, 1} (mod p)} = p, where K_4(x) = (x^3 - 21*x)/20 mod p and K_4^(k) denotes the k-th iterate of K_4.
+%e A403335 For p = 7: 20 == -1 (mod 7) and 21 == 0 (mod 7), so K_4(u) == -u^3 (mod 7), which maps all of GF(7) onto {0, 1, 6} = {0, 1, -1} mod 7 in one step; thus 7 is in the sequence.
+%e A403335 For p = 11: 20^(-1) == 5 (mod 11), so K_4(u) == 5*(u^3 + u) (mod 11). Every element of GF(11) eventually enters {0, 1, 10}, so 11 is in the sequence.
+%o A403335 (Julia)
+%o A403335 using Primes
+%o A403335 function isok(p::Int)
+%o A403335     (!isprime(p) || p < 7) && return false
+%o A403335     powermod(41, p >> 1, p) == 1 && return false
+%o A403335     (powermod(61, p >> 1, p) == 1 && powermod(-19, p >> 1, p) == 1) && return false
+%o A403335     inv20, st = invmod(20, p), zeros(UInt8, p)
+%o A403335     st[1] = st[2] = st[p] = 2
+%o A403335     f(c) = mod(mod(c * mod(c*c - 21, p), p) * inv20, p)
+%o A403335     for x in 2:(p >> 1)
+%o A403335         st[x + 1] == 2 && continue
+%o A403335         c = x; while st[c + 1] == 0; st[c + 1] = 1; c = f(c); end
+%o A403335         st[c + 1] == 1 && return false
+%o A403335         c = x; while st[c + 1] == 1; st[c + 1] = st[p - c + 1] = 2; c = f(c); end
+%o A403335     end
+%o A403335     return true
+%o A403335 end
+%o A403335 println(filter(isok, primes(7, 3000)))
+%Y A403335 Cf. A398745, A401173, A401667 (K_2), A402938 (K_1).
+%K A403335 nonn,hard,more,new
+%O A403335 1,1
+%A A403335 _Igor Zhuk_, Dec 07 2026

@@ -1,4 +1,4 @@
-%I A403627 #8 Dec 13 2026 12:34:39
+%I A403627 #14 Dec 14 2026 09:47:07
 %S A403627 1,4,8,9,16,25,27,32,36,64,81,100,125,128,144,216,225,243,256,324,400,
 %T A403627 512,576,625,729,900,1000,1024,1296,1600,1728,2025,2048,2187,2304,
 %U A403627 2500,2916,3125,3375,3600,4096,5184,5625,5832,6400,6561,7776,8000,8100,8192,9216,10000
@@ -10,6 +10,37 @@
 %t A403627 (* Alternative: *)
 %t A403627 seq[max_] := Sort[Flatten@ Table[If[GCD[i, j, k] == 1, Nothing, 2^i * 3^j * 5^k], {k, 0, Floor[Log[5, max]]}, {j, 0, Floor[Log[3, max/5^k]]}, {i, 0, Floor[Log2[max/5^k/3^j]]}]]; seq[10000]
 %o A403627 (PARI) list(lim) = {my(s = List()); for(k = 0, logint(lim, 5), for(j = 0, logint(lim\(5^k), 3), for(i = 0, logint(lim\(3^j*5^k), 2), if(gcd([i, j, k]) != 1, listput(s, 2^i * 3^j * 5^k))))); Set(s);}
+%o A403627 (Python)
+%o A403627 from sympy import integer_log, mobius, integer_nthroot
+%o A403627 from oeis_sequences.OEISsequences import bisection
+%o A403627 def A403627(n):
+%o A403627     def g(x):
+%o A403627         c = 0
+%o A403627         for i in range(integer_log(x, 5)[0]+1):
+%o A403627             for j in range(integer_log(y:=x//5**i, 3)[0]+1):
+%o A403627                 c += (y//3**j).bit_length()
+%o A403627         return c
+%o A403627     def f(x): return int(n-1+x+sum(mobius(k)*(g(integer_nthroot(x,k)[0])-1) for k in range(2,x.bit_length())))
+%o A403627     return bisection(f,n,n) # _Chai Wah Wu_, Dec 13 2026
+%o A403627 (Python)
+%o A403627 from itertools import islice
+%o A403627 from heapq import heappop, heappush
+%o A403627 def A403627_gen(): # generator of terms if the first n terms are desired.
+%o A403627     h, hset, gset = [(1,1,2)], {(1,2)}, set()
+%o A403627     while True:
+%o A403627         a, m, v = heappop(h)
+%o A403627         if a not in gset:
+%o A403627             yield a
+%o A403627             gset.add(a)
+%o A403627         for p in (2,3,5):
+%o A403627             k = m*p
+%o A403627             if (k,v) not in hset:
+%o A403627                 heappush(h,(k**v,k,v))
+%o A403627                 hset.add((k,v))
+%o A403627         if m>1 and (m,v+1) not in hset:
+%o A403627             heappush(h,(a*m,m,v+1))
+%o A403627             hset.add((m,v+1))
+%o A403627 A403627_list = list(islice(A403627_gen(),30)) # _Chai Wah Wu_, Dec 13 2026
 %Y A403627 Intersection of A001597 and A051037.
 %Y A403627 A403623 is a subsequence.
 %Y A403627 Cf. A008683.

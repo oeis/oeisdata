@@ -1,0 +1,36 @@
+%I A400093 #11 Dec 14 2026 18:16:30
+%S A400093 1,2,3,1,2,5,6,10,11,11,15,17,19,23,23,27,33,36,42,46,49,56,61,66,72,
+%T A400093 78,86,96,106,114,123,132,143,157,170,184,198,211,229,244,259,277,293,
+%U A400093 317,342,362,387,407,431,464,489,521,554,583,621,657,688,728,768
+%N A400093 a(n) = n for 1 <= n <= 3. For n >= 4, a(n) is the number of subsets S of {1, ..., n-1} for which the sum of a(k) over k in S equals n.
+%C A400093 This is the analog of A229362 in which each earlier term may be used at most once, and equal terms at different positions are counted as different. For example, a(1) and a(4) are two separately selectable 1's.
+%C A400093 The three initial terms are prescribed. With the single initial term a(1) = 1 the same rule gives zeros from n = 2 onward; with a(1) = 1 and a(2) = 2 it gives 1's from n = 3 onward.
+%C A400093 a(k) > k for 8 <= k <= 20000. Among the first 20000 terms, exactly the first 141 are at most 20000; a(141) = 19941 and a(142) = 20559.
+%C A400093 The only descent among the first 20000 terms is a(3) > a(4), and the only equal consecutive terms in this range are a(9) = a(10) = 11 and a(14) = a(15) = 23.
+%C A400093 Conjecture: a(n+1) > a(n) for all n >= 15. This would imply a(n) > n for all n >= 8.
+%C A400093 It is not known whether a(n) > n for all n >= 8. A conditional result: if a(k+1) <= (3/2)^(1/8)*a(k) for all k >= 78, then a(n) > n for all n >= 8. This hypothesis is itself unproved; it has only been checked by computer for 78 <= k < 20000, where the ratio a(k+1)/a(k) is about 1.044 at k = 78 and about 1.0006 at k = 19999.
+%C A400093 Sketch of proof of the conditional result: use induction for n > 20000. Let j be the last index in 78..n-2 with a(j) <= n/2; such an index exists because a(78) = 1972 < n/2. The terms a(j+1), ..., a(j+4) are at most sqrt(3/2)*n/2 < 3*n/4. None of the indices j+1, ..., j+4 can be n-1 or larger, since otherwise a(n-1) would be one of these four terms, contradicting a(n-1) >= n. So by the choice of j all four terms exceed n/2. For each such index i put m = n - a(i); then n/4 < m < n/2 and a(m) > m by induction. No subset counted by a(m) contains i, since a(i) > m. Adjoining i to each subset counted by a(m) gives a subset counted by a(n), and the four families are disjoint because a subset with sum n contains at most one term greater than n/2. Hence a(n) > 4*(n/4) = n.
+%C A400093 For n = 100, 1000, 10000, log_2(a(2*n)/a(n)) is approximately 4.296, 7.682, 12.086. Conjecture: a(n)/n^d tends to infinity for every fixed d > 0.
+%F A400093 a(n) = [x^n] Product_{k=1..n-1} (1 + x^a(k)) for n >= 4.
+%F A400093 If a(k) > k for all k >= 8, then a(n) = [x^n] Product_{k>=1} (1 + x^a(k)) for n >= 8, and the g.f. A(x) = Sum_{n>=1} a(n)*x^n satisfies Product_{k>=1} (1 + x^a(k)) = A(x) + 1 + x + x^2 + 2*x^3 + 4*x^4 + 4*x^5 + 3*x^6 + 2*x^7.
+%e A400093 a(5) = 2. The earlier terms are 1, 2, 3, 1. The two index sets are {2, 3} and {1, 3, 4}, giving the sums 2+3 and 1+3+1.
+%e A400093 a(6) = 5. The earlier terms 1, 2, 3, 1, 2 sum to 9, so the omitted terms must sum to 3. They are the 3 alone, or one of the two 1's together with one of the two 2's, giving 1 + 2*2 = 5 subsets.
+%e A400093 a(7) = 6. The earlier terms are 1, 2, 3, 1, 2, 5. If a(6) = 5 is used, the remaining sum 2 can be formed with the index sets {2}, {5}, or {1, 4}. If a(6) is omitted, the first five terms sum to 9, so the omitted terms among those five must also sum to 2. This gives 3+3 = 6 subsets.
+%o A400093 (Python)
+%o A400093 def alist(N):
+%o A400093     a = []
+%o A400093     dp = [1] + [0]*N  # dp[m] counts subsets of the terms so far with sum m
+%o A400093     for n in range(1, N+1):
+%o A400093         t = n if n <= 3 else dp[n]
+%o A400093         a.append(t)
+%o A400093         if t <= N:
+%o A400093             for m in range(N, t-1, -1):
+%o A400093                 dp[m] += dp[m-t]
+%o A400093     return a
+%o A400093 print(alist(59))
+%o A400093 (PARI)
+%o A400093 lista(N) = { my(v = vector(N), P = 1 + O(x^(N+1))); for(n = 1, N, v[n] = if(n <= 3, n, polcoef(P, n)); if(v[n] <= N, P *= (1 + x^v[n]))); v }
+%Y A400093 Cf. A000009, A229362, A291693.
+%K A400093 nonn,new
+%O A400093 1,2
+%A A400093 _Buyun Shentu_, Nov 24 2026
