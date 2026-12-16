@@ -1,0 +1,58 @@
+%I A403308 #10 Dec 15 2026 15:15:30
+%S A403308 3,5,7,5,7,9,15,13,11,9,19,29,17,15,23,13,11,17,19,21,35,37,53,51,49,
+%T A403308 33,47,31,45,29,27,39,25,37,23,21,31,33,35,53,55,75,73,71,51,69,49,67,
+%U A403308 47,27,25,41,57,39,55,79,103,77,75,97,73,95,71,93,69,91,67,43,41,61,81,59,79,57,77,105
+%N A403308 Sum of the two squares covered by a 1 X 2 domino moving on a square spirally numbered infinite board by rotating 90 or 180 degrees around the center of one of its occupied squares, always to the unvisited position with the smallest sum.
+%C A403308 The domino starts on squares with minimal sum.
+%C A403308 In case of a tie for the minimal unvisited sum (which occurs only at step 2), the position with the lexicographically largest sorted pair of covered square numbers is chosen.
+%H A403308 Brad Spellman, <a href="https://bradspellman.com/oeis/domino_spiral_walk.html">Illustration of first 5000 terms</a>
+%e A403308 The spiral begins:
+%e A403308   17 16 15 14 13
+%e A403308   18  5  4  3 12
+%e A403308   19  6  1  2 11
+%e A403308   20  7  8  9 10
+%e A403308   21 22 23 24 25
+%e A403308 The domino starts at {1, 2} with minimal sum a(1) = 1 + 2 = 3.
+%e A403308 At step 2, the available rotations around 1 or 2 are {1, 4} (sum 5), {2, 3} (sum 5), {1, 6} (sum 7), {1, 8} (sum 9), {2, 9} (sum 11), and {2, 11} (sum 13). Breaking the tie in favor of the lexicographically largest pair gives {2, 3}, so a(2) = 2 + 3 = 5.
+%e A403308 From {2, 3}, rotating 90 degrees around 3 moves to {3, 4}, giving a(3) = 3 + 4 = 7.
+%e A403308 From {3, 4}, rotating 90 degrees around 4 moves to {1, 4}, giving a(4) = 1 + 4 = 5.
+%o A403308 (Python)
+%o A403308 def to_n(x, y):
+%o A403308     if x == 0 and y == 0:
+%o A403308         return 1
+%o A403308     m = max(abs(x), abs(y))
+%o A403308     inner = (2 * m - 1) ** 2
+%o A403308     if x == m and y != -m:
+%o A403308         return inner + (m + y)
+%o A403308     elif y == m:
+%o A403308         return inner + 2 * m + (m - x)
+%o A403308     elif x == -m:
+%o A403308         return inner + 4 * m + (m - y)
+%o A403308     return inner + 6 * m + (x + m)
+%o A403308 def rot90_cw(pos, px, py):
+%o A403308     return frozenset((px + (y - py), py - (x - px)) for x, y in pos)
+%o A403308 def rot90_ccw(pos, px, py):
+%o A403308     return frozenset((px - (y - py), py + (x - px)) for x, y in pos)
+%o A403308 def rot180(pos, px, py):
+%o A403308     return frozenset((2 * px - x, 2 * py - y) for x, y in pos)
+%o A403308 pos = frozenset([(0, 0), (1, 0)])
+%o A403308 visited = {pos}
+%o A403308 seq = [sum(to_n(x, y) for x, y in pos)]
+%o A403308 for _ in range(75):
+%o A403308     cands = {}
+%o A403308     for px, py in pos:
+%o A403308         for fn in (rot90_cw, rot90_ccw, rot180):
+%o A403308             cand = fn(pos, px, py)
+%o A403308             if cand not in visited and cand not in cands:
+%o A403308                 cands[cand] = (sum(to_n(x, y) for x, y in cand), tuple(-n for n in sorted(to_n(x, y) for x, y in cand)))
+%o A403308     if not cands:
+%o A403308         break
+%o A403308     best_cand, (best_sum, _) = min(cands.items(), key=lambda kv: kv[1])
+%o A403308     pos = best_cand
+%o A403308     visited.add(pos)
+%o A403308     seq.append(best_sum)
+%o A403308 print(seq)
+%Y A403308 Cf. A316667, A337254, A398965, A399158.
+%K A403308 nonn,walk,new
+%O A403308 1,1
+%A A403308 _Jens Ahlström_, Dec 07 2026

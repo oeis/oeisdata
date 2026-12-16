@@ -1,0 +1,36 @@
+%I A403336 #4 Dec 15 2026 15:28:11
+%S A403336 5,11,17,31,41,109,127,199,719,2731,26317,307067,617579,4348559,
+%T A403336 4838117,30282823,42166321,62371087
+%N A403336 Primes p >= 5, p != 7, for which the iteration of K_6(u) = (u^3 - 43*u)/42 on GF(p) collapses every element into {-1, 0, 1}.
+%C A403336 Over Z, 42*(K(u) - 1) = (u + 1)*(u + 6)*(u - 7) and 42*(K(u) + 1) = (u - 1)*(u - 6)*(u + 7), so {-1, 0, 1} is invariant: 0 is fixed and {1, -1} is a 2-cycle.
+%C A403336 The 2-periodic points satisfy 42^4*(K(K(u)) - u) = u*(u^2 - 1)*(u^2 - 85)*(u^4 - 43*u^2 + 1764), with D_fix = 6^2 + 7^2 = 85 and 2-cycle discriminants 7^3 - 6^3 = 127 and 1 - 42 = -41. Hence every term p satisfies Kronecker(85, p) <= 0 and min(Kronecker(127, p), Kronecker(-41, p)) <= 0.
+%C A403336 No other terms below 2*10^8 (exhaustive search); a bounded-step orbit scan up to 2*10^9 found no further terms.
+%H A403336 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23420627">Unital Collapse Primes in Arithmetic Dynamics: Total Backward-Orbit Collapse for T(x) = (x^2 - 2)^2 mod p, Galois Stratification, and Fermat-Totient Asymptotics</a>, Zenodo preprint (2026).
+%H A403336 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23856837">Total-Collapse Primes of Polynomial Maps over GF(p): Eighteen Families and Two Related Sequences</a>, Zenodo preprint (2026); <a href="https://github.com/Nondual-Observer/total-collapse-primes-oeis">GitHub verification suite</a>.
+%F A403336 p is in the sequence iff #{x in {0..p-1} : K_6^(p)(x) in {-1, 0, 1} (mod p)} = p, where K_6(x) = (x^3 - 43*x)/42 mod p and K_6^(k) denotes the k-th iterate of K_6.
+%e A403336 For p = 5: 42 == 2 (mod 5) and 43 == 3 (mod 5), so K_6(u) == (u^3 - 3*u)/2 (mod 5); all 5 elements of GF(5) enter {0, 1, 4} in 1 step, so 5 is in the sequence.
+%e A403336 For p = 11: 42 == 9 == -2 (mod 11) and 43 == -1 (mod 11), so K_6(u) == 5*(u^3 + u) (mod 11); every element of GF(11) enters {0, 1, 10} within 3 steps, so 11 is in the sequence.
+%o A403336 (Julia)
+%o A403336 using Primes
+%o A403336 function isok(p::Int)
+%o A403336     (!isprime(p) || p < 5 || p == 7) && return false
+%o A403336     if p > 5
+%o A403336         powermod(85, p >> 1, p) == 1 && return false
+%o A403336         (powermod(127, p >> 1, p) == 1 && powermod(-41, p >> 1, p) == 1) && return false
+%o A403336     end
+%o A403336     inv42, st = invmod(42, p), zeros(UInt8, p)
+%o A403336     st[1] = st[2] = st[p] = 2
+%o A403336     f(c) = mod(mod(c * mod(c*c - 43, p), p) * inv42, p)
+%o A403336     for x in 2:(p >> 1)
+%o A403336         st[x + 1] == 2 && continue
+%o A403336         c = x; while st[c + 1] == 0; st[c + 1] = 1; c = f(c); end
+%o A403336         st[c + 1] == 1 && return false
+%o A403336         c = x; while st[c + 1] == 1; st[c + 1] = st[p - c + 1] = 2; c = f(c); end
+%o A403336     end
+%o A403336     return true
+%o A403336 end
+%o A403336 println(filter(isok, primes(5, 5000)))
+%Y A403336 Cf. A398745, A401173, A401667 (K_2), A402938 (K_1), A403335 (K_4).
+%K A403336 nonn,hard,more,new
+%O A403336 1,1
+%A A403336 _Igor Zhuk_, Dec 07 2026

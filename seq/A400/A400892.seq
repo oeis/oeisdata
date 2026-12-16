@@ -1,0 +1,59 @@
+%I A400892 #22 Dec 15 2026 15:31:02
+%S A400892 2,3,5,8,12,17,25,36,50,68,91,119,156,199,251,316,393,487,596,721,875,
+%T A400892 1054,1255,1493,1780,2111,2483,2904,3378,3908,4502,5153,5875,6664,
+%U A400892 7541,8534,9649,10876,12231,13730,15384,17196,19197,21389,23809,26482,29422
+%N A400892 Number of length-n traces next to an alternating middle column in Rule 30.
+%C A400892 Run Rule 30 on the right half-line with the middle cell x(t,0) fixed at t mod 2 and the cells x(0,i), i >= 1, free; a(n) is the number of distinct words x(0,1), x(2,1), ..., x(2n-2,1) that occur. The word depends only on x(0,1), ..., x(0,2n-1), so a(n) is a finite count. a(n) counts words, not initial rows.
+%C A400892 These are the traces a period-2 middle column could leave on its right neighbor; Problem 1 of Wolfram's Rule 30 Prizes asks whether the middle column A051023 is eventually periodic.
+%C A400892 The words 11 and 00000 do not occur anywhere in a word of the sequence: they are absent for n = 2 and n = 5 by exhaustive enumeration, and the set of words is closed under factors.
+%C A400892 Every realizable word of length n has at least one right extension of length n+1 (append any two bits to a realizing initial row), and the set of words is closed under prefixes (same row) and suffixes (shift the row by an even number of steps, which keeps the phase).
+%C A400892 a(1)-a(20) were also confirmed by exhaustive enumeration of all 2^(2n-1) initial rows in C. a(21)-a(60) were computed with a SAT solver (one satisfiability query per one-letter extension of a realizable word) and checked by a second independently written SAT program, by an explicit realizing row for each of the 103220 words of length 60, and by three other SAT solvers on the 4189 minimal forbidden words. The Python program counts exhaustively and reaches a(15) in under a minute.
+%D A400892 Stephen Wolfram, A New Kind of Science, Wolfram Media, 2002; pp. 27, 871.
+%H A400892 David L. Condrey, <a href="/A400892/b400892.txt">Table of n, a(n) for n = 1..60</a>
+%H A400892 Julien Cervelle, Enrico Formenti and Pierre Guillon, <a href="https://doi.org/10.1007/978-3-540-73001-9_16">Sofic trace subshift of a cellular automaton</a>, in Computation and Logic in the Real World (CiE 2007), Lecture Notes in Comput. Sci. 4497, Springer, 2007, 152-161.
+%H A400892 David L. Condrey, <a href="https://arxiv.org/abs/2609.09431">Finite Configurations Cannot Generate a Constant Trace in Rule 30</a>, arXiv:2609.09431 [math.DS], 2026.
+%H A400892 David L. Condrey, <a href="/A400892/a400892.txt">Python program using a SAT solver to compute the sequence</a>.
+%H A400892 Stephen Wolfram, <a href="https://writings.stephenwolfram.com/2019/10/announcing-the-rule-30-prizes/">Announcing the Rule 30 Prizes</a>, 2019.
+%H A400892 <a href="/index/Ce#cell">Index entries for sequences related to cellular automata</a>
+%H A400892 <a href="https://oeis.org/wiki/Index_to_Elementary_Cellular_Automata">Index to Elementary Cellular Automata</a>
+%F A400892 a(n+1) = a(n) + (number of length-n words w such that both w0 and w1 occur).
+%e A400892 For n = 1 the only sample is the free cell x(0,1), so both words 0 and 1 occur: a(1) = 2.
+%e A400892 For n = 2 the word depends on x(0,1), x(0,2), x(0,3); the eight choices give
+%e A400892   x(0,1..3):  000  100  010  110  001  101  011  111
+%e A400892   word:        01   10   00   10   00   10   00   10
+%e A400892 so the words 00, 01, 10 occur and 11 does not: a(2) = 3.
+%t A400892 a[n_] := Length@Union@Table[
+%t A400892     Module[{r = IntegerDigits[x, 2, 2 n - 1], w = {}},
+%t A400892         Do[
+%t A400892             If[EvenQ[t], AppendTo[w, r[[1]]]];
+%t A400892             r = Table[BitXor[If[i == 1, Mod[t, 2], r[[i - 1]]], BitOr[r[[i]], r[[i + 1]]]], {i, Length[r] - 1}],
+%t A400892             {t, 0, 2 n - 2}];
+%t A400892         FromDigits[w, 2]],
+%t A400892     {x, 0, 2^(2 n - 1) - 1}];
+%t A400892 Array[a, 8]
+%o A400892 (Python) # Exhaustive bit-parallel count (chunked + hoisted prefix); suitable for small n (e.g., n <= 17).
+%o A400892 def A400892(n):
+%o A400892     L = 2*n - 1; k = min(L, 16); m = L - k; M = (1 << (1 << k)) - 1
+%o A400892     r = [0] + [M // ((1 << (1 << j)) + 1) for j in range(k)]
+%o A400892     c0, edge, S = {0: M}, [], set()
+%o A400892     for t in range(k):
+%o A400892         r[0] = M * (t & 1)
+%o A400892         if t & 1 < 1: c0 = {w*2 + p: x & e for w, x in c0.items() for p, e in ((0, M ^ r[1]), (1, r[1])) if x & e}
+%o A400892         edge.append((r[-2], r[-1]))
+%o A400892         r = [r[0]] + [r[i-1] ^ (r[i] | r[i+1]) for i in range(1, len(r) - 1)]
+%o A400892     for hi in range(1 << m):
+%o A400892         h = [M * (hi >> j & 1) for j in range(m)]
+%o A400892         for a, b in edge:
+%o A400892             p = [a, b] + h
+%o A400892             h = [p[i-1] ^ (p[i] | p[i+1]) for i in range(1, m + 1)]
+%o A400892         c = c0
+%o A400892         for t in range(k, L):
+%o A400892             if t & 1 < 1: c = {w*2 + q: x & e for w, x in c.items() for q, e in ((0, M ^ h[0]), (1, h[0])) if x & e}
+%o A400892             if t < L - 1: p = [M * (t & 1)] + h; h = [p[i-1] ^ (p[i] | p[i+1]) for i in range(1, len(p) - 1)]
+%o A400892         S.update(c)
+%o A400892     return len(S)
+%o A400892 print([A400892(n) for n in range(1, 13)])
+%Y A400892 Cf. A051023, A094605, A110240, A400323.
+%K A400892 nonn,hard,unreviewed,new
+%O A400892 1,1
+%A A400892 _David L. Condrey_, Oct 08 2026

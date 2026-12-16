@@ -1,0 +1,59 @@
+%I A400059 #22 Dec 15 2026 17:20:48
+%S A400059 11,16,31,76,191,476,1211,3126,8111,21106,55051,143806,375971,983456,
+%T A400059 2573351,6734916,17628671,46146676,120804211,316254406,827940311,
+%U A400059 2167536266,5674619531,14856243126,38893981691,101825494576,266582166511,697920462076,1827178341311
+%N A400059 Number of distinct vertices after n subdivisions of the Penrose P3 (rhombus) "sun" configuration, built from ten Robinson triangles around a central vertex.
+%C A400059 The initial configuration (n = 0) consists of ten acute Robinson triangles (angles 36, 72, 72 degrees, apex at the center) forming a regular decagon, giving 11 vertices. Each subdivision step replaces every acute triangle by 2 triangles and every obtuse triangle by 3 triangles, all scaled by 1/phi, where phi = (1+sqrt(5))/2.
+%C A400059 The vertices of the Robinson triangles are exactly the vertices of the corresponding P3 rhombus tiling, so a(n) is also the number of vertices of that rhombus patch.
+%C A400059 The number of triangles after n subdivisions is T(n) = 10*F(2*n+1) = 10*A001519(n+1): 10, 20, 50, 130, 340, 890, ...
+%C A400059 Since the subdivision is edge-to-edge, Euler's formula gives a(n) = 1 + (T(n) + B(n))/2, where B(n) is the number of edges on the boundary of the decagon. The boundary edges are of 5 types (by triangle type and edge position), and the subdivision acts on them by a linear substitution whose matrix has characteristic polynomial (x^2-x-1)*(x-1)*(x^2+1). This gives B(n) = 2*(L(n+2) + p(n) - 1), with L and p as in the Formula section, and proves the formulas there.
+%C A400059 Other initial configurations (for example the "star", or a sun made of obtuse triangles) give different sequences.
+%D A400059 Martin Gardner, Penrose Tiles to Trapdoor Ciphers, W. H. Freeman, New York, 1989, Chapters 1-2.
+%D A400059 Branko Grünbaum and G. C. Shephard, Tilings and Patterns, W. H. Freeman, New York, 1987, Chapter 10.
+%H A400059 Francisco J. Muñoz, <a href="/A400059/b400059.txt">Table of n, a(n) for n = 0..500</a>
+%H A400059 Jeff Preshing, <a href="https://preshing.com/20110831/penrose-tiling-explained/">Penrose Tiling Explained</a>, 2011.
+%H A400059 Wikipedia, <a href="https://en.wikipedia.org/wiki/Penrose_tiling">Penrose tiling</a>.
+%H A400059 <a href="/index/Rec#order_07">Index entries for linear recurrences with constant coefficients</a>, signature (5,-8,6,-4,0,3,-1).
+%F A400059 a(n) = 5*F(2*n+1) + L(n+2) + p(n), where F = A000045, L = A000032, and p(n) = 3, 2, -1, 0 for n == 0, 1, 2, 3 (mod 4); equivalently p(n) = 1 + 2*cos(n*Pi/2) + sin(n*Pi/2).
+%F A400059 a(n) = 5*a(n-1) - 8*a(n-2) + 6*a(n-3) - 4*a(n-4) + 3*a(n-6) - a(n-7) for n >= 7, with characteristic polynomial (x^2-3*x+1)*(x^2-x-1)*(x-1)*(x^2+1).
+%F A400059 a(n) ~ sqrt(5)*phi^(2*n+1).
+%e A400059 a(0) = 11: the central vertex plus the ten vertices of the decagon.
+%e A400059 a(1) = 16: the first subdivision adds one new vertex, at distance 1/phi from the center, on each of five alternate radii of the decagon.
+%t A400059 LinearRecurrence[{5,-8,6,-4,0,3,-1}, {11,16,31,76,191,476,1211}, 29]
+%o A400059 (Python)
+%o A400059 import cmath, math
+%o A400059 phi = (1 + 5**.5) / 2
+%o A400059 def sub(tris):
+%o A400059     r = []
+%o A400059     for c, A, B, C in tris:
+%o A400059         if c == 0:
+%o A400059             P = A + (B - A) / phi
+%o A400059             r += [(0, C, P, B), (1, P, C, A)]
+%o A400059         else:
+%o A400059             Q = B + (A - B) / phi; R = B + (C - B) / phi
+%o A400059             r += [(1, R, C, A), (1, Q, R, B), (0, R, Q, A)]
+%o A400059     return r
+%o A400059 def vertex_list(N):
+%o A400059     tris = []
+%o A400059     for i in range(10):
+%o A400059         B = cmath.rect(1, (2*i-1)*math.pi/10); C = cmath.rect(1, (2*i+1)*math.pi/10)
+%o A400059         if i % 2 == 0: B, C = C, B
+%o A400059         tris.append((0, 0j, B, C))
+%o A400059     out = []
+%o A400059     for n in range(N):
+%o A400059         out.append(len({(round(z.real, 8), round(z.imag, 8)) for t in tris for z in t[1:]}))
+%o A400059         tris = sub(tris)
+%o A400059     return out
+%o A400059 print(vertex_list(12))  # a(0)..a(11)
+%o A400059 (Python)
+%o A400059 def A400059(n):
+%o A400059     f, g = 0, 1          # F(k), F(k+1)
+%o A400059     for _ in range(2*n+1): f, g = g, f+g
+%o A400059     a, b = 2, 1          # L(k), L(k+1)
+%o A400059     for _ in range(n+2): a, b = b, a+b
+%o A400059     return 5*f + a + (3, 2, -1, 0)[n % 4]
+%o A400059 print([A400059(n) for n in range(29)])
+%Y A400059 Cf. A000032, A000045, A001519.
+%K A400059 nonn,easy,new
+%O A400059 0,1
+%A A400059 _Francisco J. Muñoz_, Nov 24 2026
