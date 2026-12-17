@@ -1,0 +1,50 @@
+%I A401845 #34 Dec 16 2026 17:44:33
+%S A401845 1,2,1,6,3,2,24,15,8,6,120,75,40,30,24,720,495,320,180,144,240,5040,
+%T A401845 3465,2240,1260,1008,1890,720,40320,29295,17920,13860,8064,14000,5760,
+%U A401845 5040,362880,263655,183680,124740,72576,113400,51840,45360,40320
+%N A401845 Triangle read by rows: T(n,k) is the number of permutations in S_n whose order is divisible by k, for 1 <= k <= n.
+%C A401845 The first column T(n,1) = n! gives all permutations in S_n (A000142).
+%C A401845 The diagonal T(n,n) counts permutations in S_n for which the least common multiple of the cycle lengths is divisible by n.
+%C A401845 The properties and formula are proven from the cycle decomposition of permutations in S_n.
+%F A401845 T(n,k) = n! - Sum_{p in P(n), k does not divide lcm(p)} ( n! / Product_{j} (j^{m_j} * m_j!) ), where P(n) is the set of integer partitions of n and m_j is the multiplicity of part j in p.
+%e A401845 Triangle begins:
+%e A401845   n=1: 1
+%e A401845   n=2: 2, 1
+%e A401845   n=3: 6, 3, 2
+%e A401845   n=4: 24, 15, 8, 6
+%e A401845   n=5: 120, 75, 40, 30, 24
+%e A401845   ...
+%e A401845 For n=3, all 6 permutations in S_3 have cycle types and orders:
+%e A401845   identity (1,1,1): order 1 (divisible by 1),
+%e A401845   three 2-cycles (2,1): order 2 (divisible by 1, 2),
+%e A401845   two 3-cycles (3): order 3 (divisible by 1, 3).
+%e A401845 Thus T(3,1)=6, T(3,2)=3, T(3,3)=2.
+%o A401845 (Python)
+%o A401845 from math import factorial, lcm
+%o A401845 def partitions(n, max_part=None):
+%o A401845     if max_part is None or max_part > n:
+%o A401845         max_part = n
+%o A401845     if n == 0:
+%o A401845         yield []
+%o A401845         return
+%o A401845     for first in range(max_part, 0, -1):
+%o A401845         for rest in partitions(n - first, first):
+%o A401845             yield [first] + rest
+%o A401845 def T(n, k):
+%o A401845     total = 0
+%o A401845     for p in partitions(n):
+%o A401845         if lcm(*p) % k == 0:
+%o A401845             denom = 1
+%o A401845             counts = {}
+%o A401845             for x in p:
+%o A401845                 counts[x] = counts.get(x, 0) + 1
+%o A401845             for part, mult in counts.items():
+%o A401845                 denom *= (part**mult) * factorial(mult)
+%o A401845             total += factorial(n) // denom
+%o A401845     return total
+%o A401845 for n in range(1, 10):
+%o A401845     print([T(n, k) for k in range(1, n + 1)])
+%Y A401845 Cf. A000142.
+%K A401845 nonn,tabl,new
+%O A401845 1,2
+%A A401845 _Jeremi Augustyniak_, Dec 05 2026

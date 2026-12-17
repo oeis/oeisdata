@@ -1,0 +1,35 @@
+%I A403386 #10 Dec 16 2026 15:44:58
+%S A403386 1,4,28,232,2108,20464,210432,2286960,26242524,317219200,4021292368,
+%T A403386 53120729248,725991483296,10193738573568,146157027702112,
+%U A403386 2129318983717152,31400573598874140,467378989770156768,7006855288325150064,105641233665373000000,1599976539552483260688
+%N A403386 Number of 2n-step walks on the square lattice that return a cube, rolled along the walk, to its starting square in its starting orientation.
+%C A403386 A cube (a die) sits on a square of the infinite square lattice. A step rolls it over one of its bottom edges onto the adjacent square (north, south, east or west). All 4^(2n) sequences of 2n steps are allowed, including immediate reversals and revisits of squares. The terms count the sequences that end on the starting square with the cube in exactly its starting orientation (same top, north and east faces).
+%C A403386 Without the orientation condition the count is A002894(n) = binomial(2n,n)^2. The first difference is at n = 2: of the 36 closed 4-step walks, the 8 that go once around a unit square (NESW, NWSE, ENWS, ESWN, SENW, SWNE, WNES, WSEN) leave the cube rotated by 120 degrees about a body diagonal, so a(2) = 36 - 8 = 28.
+%C A403386 Rotations about different axes do not commute, so a closed walk can leave the cube twisted even though the lattice is flat.
+%C A403386 Every roll is an odd permutation of the cube's four body diagonals, so after an even number of steps the cube is in one of only 12 orientations (the rotation group A_4), not all 24.
+%F A403386 Conjecture: a(n) ~ A002894(n)/12 ~ 16^n/(12*Pi*n). In fact the relative error appears to decay geometrically: 12*a(n)/A002894(n) - 1 is about 6.4*10^-13 at n = 100 and 2.1*10^-25 at n = 200.
+%e A403386 a(0) = 1: the empty walk.
+%e A403386 a(1) = 4: the walks NS, SN, EW, WE.
+%e A403386 a(2) = 28: there are 36 closed 4-step walks on the lattice. The 8 walks that go once around a unit square rotate the cube by 120 degrees about a body diagonal. The other 28 return it to its original orientation.
+%o A403386 (Python)
+%o A403386 from collections import defaultdict
+%o A403386 def roll(s, d): # s = (top, north, east) face labels; opposite faces sum to 7
+%o A403386     t, n, e = s
+%o A403386     if d == 0: return (7-n, t, e)    # roll north
+%o A403386     if d == 1: return (n, 7-t, e)    # roll south
+%o A403386     if d == 2: return (7-e, n, t)    # roll east
+%o A403386     return (e, n, 7-t)               # roll west
+%o A403386 def a(n):
+%o A403386     cur = {(0, 0, (1, 2, 3)): 1}
+%o A403386     for _ in range(2*n):
+%o A403386         nxt = defaultdict(int)
+%o A403386         for (x, y, s), c in cur.items():
+%o A403386             for d, (dx, dy) in enumerate(((0, 1), (0, -1), (1, 0), (-1, 0))):
+%o A403386                 nxt[(x+dx, y+dy, roll(s, d))] += c
+%o A403386         cur = nxt
+%o A403386     return cur.get((0, 0, (1, 2, 3)), 0)
+%o A403386 print([a(n) for n in range(13)])
+%Y A403386 Cf. A002894 (same walks, orientation ignored).
+%K A403386 nonn,walk,new
+%O A403386 0,2
+%A A403386 _Erik Bryant_, Dec 08 2026
