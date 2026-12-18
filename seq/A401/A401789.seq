@@ -1,0 +1,54 @@
+%I A401789 #19 Dec 17 2026 13:54:26
+%S A401789 1,4,17,40,37,12,33,64,29,8,25,52,21,48,85,44,81,128,77,124,121,72,
+%T A401789 117,68,113,168,109,164,105,60,101,56,97,148,93,144,89,140,201,136,
+%U A401789 197,132,193,264,189,260,185,256,253,180,249,176,245,172,241,320,237,316,233,312,229,160,225,156,221,152
+%N A401789 Triangles visited by a fers moving on a spirally numbered triangular grid always to the lowest available unvisited triangle.
+%C A401789 Triangular-grid analog of A316884 (fers on the square spiral).
+%C A401789 The infinite grid of equilateral triangles is numbered in a counterclockwise edge-adjacent spiral starting at the central upward-pointing triangle labeled 1, stepping across its right edge to the downward triangle 2, and coiling through concentric shells around 1: shell 1 (2..13) consists of all 12 triangles touching 1, shell 2 (14..37) consists of the next 24 triangles, and in general shell m >= 1 contains 12*m triangles ending at 6*m*(m+1) + 1 (this is the 1-based version of the triangle spiral in A322462 and A322465). Every odd number is an upward triangle and every even number is a downward triangle.
+%C A401789 Around any triangle there are 12 touching triangles: 3 sharing an edge, 6 sharing a vertex with the same orientation, and 3 sharing a vertex with the opposite orientation directly across the three corners (one step of a bishop in George Dekle's Triangular Chess). The triangular fers moves to one of these 3 opposite-orientation point-vertex neighbors.
+%H A401789 Brad Spellman, <a href="https://bradspellman.com/triangular_spiral.html">Triangular grid spiral</a>
+%F A401789 a(A080859(k)) = A158547(k) for k >= 0.
+%F A401789 a(A033581(k) + 2) = A153808(k + 1) for k >= 1.
+%F A401789 a(A139267(k)) = 4*A080859(k - 1) for k >= 1.
+%F A401789 a(A003154(k) + 1) = 4*A033570(k - 1) for k >= 1.
+%F A401789 a(A003154(k + 1)) = 24*k^2 - 4*k + 1 for k >= 0.
+%F A401789 a(6*k^2 - 2*k + 1) = A003154(2*k + 1) for k >= 0.
+%F A401789 a(A322465(2*k - 1) + 1) = 8*A003215(k - 1) for k >= 1.
+%e A401789 Starting at the central upward triangle a(1) = 1, the three point-vertex neighbors are the downward triangles {4, 8, 12}; the lowest is a(2) = 4.
+%e A401789 From 4, the three point-vertex moves reach {1, 17, 21}; since 1 is already visited, the lowest unvisited triangle is a(3) = 17.
+%e A401789 From 17, the three moves reach {4, 40, 44}, giving a(4) = 40.
+%e A401789 From 40, the three moves reach {17, 37, 77}, giving a(5) = 37.
+%e A401789 From 37, the three moves reach {12, 40, 72}, giving a(6) = 12.
+%o A401789 (Python)
+%o A401789 def to_n(i, j, k):
+%o A401789     if i == 0 and j == 0 and k == 0:
+%o A401789         return 1
+%o A401789     m = max(abs(i), abs(j), abs(k))
+%o A401789     inner = 1 + 6 * m * (m - 1)
+%o A401789     if k == -m and i < m:
+%o A401789         return inner + m + j - i
+%o A401789     elif j == m:
+%o A401789         return inner + 3 * m + k - i
+%o A401789     elif i == -m:
+%o A401789         return inner + 5 * m + k - j
+%o A401789     elif k == m:
+%o A401789         return inner + 7 * m + i - j
+%o A401789     elif j == -m:
+%o A401789         return inner + 9 * m + i - k
+%o A401789     return inner + 11 * m + j - k
+%o A401789 def moves_f(i, j, k):
+%o A401789     if i + j + k == 0:
+%o A401789         return [(i - 1, j - 1, k + 1), (i - 1, j + 1, k - 1), (i + 1, j - 1, k - 1)]
+%o A401789     return [(i + 1, j + 1, k - 1), (i + 1, j - 1, k + 1), (i - 1, j + 1, k + 1)]
+%o A401789 def A_list(terms=66):
+%o A401789     cur, visited, seq = (0, 0, 0), {1}, [1]
+%o A401789     for _ in range(terms - 1):
+%o A401789         best_n, cur = min((to_n(*nb), nb) for nb in moves_f(*cur) if to_n(*nb) not in visited)
+%o A401789         visited.add(best_n)
+%o A401789         seq.append(best_n)
+%o A401789     return seq
+%o A401789 print(A_list())
+%Y A401789 Cf. A316667, A322462, A322465, A327131, A398717, A003154, A003215, A033570, A033581, A080859, A139267, A153808, A158547, A316884.
+%K A401789 nonn,walk,new
+%O A401789 1,2
+%A A401789 _Jens Ahlström_, Dec 09 2026
