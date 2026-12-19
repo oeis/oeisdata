@@ -1,11 +1,12 @@
-%I A324014 #10 Mar 12 2026 11:36:54
+%I A324014 #17 Dec 18 2026 22:10:15
 %S A324014 1,0,1,1,2,3,9,16,43,89,250,571,1639,4060,11973,31697,95946,268791,
 %T A324014 834581,2455804,7813839,24012697,78212666,249880687,832309867,
 %U A324014 2754348360,9372509753,32029000641,111239056946,391548016475,1386735977809,5016642077976,18103412277219
 %N A324014 Number of self-complementary set partitions of {1, ..., n} with no cyclical adjacencies (successive elements in the same block, where 1 is a successor of n).
 %C A324014 The complement of a set partition pi of {1, ..., n} is defined as n + 1 - pi (elementwise) on page 3 of Callan. For example, the complement of {{1,5},{2},{3,6},{4}} is {{1,4},{2,6},{3},{5}}.
-%H A324014 Martin Fuller, <a href="/A324014/b324014.txt">Table of n, a(n) for n = 0..47</a>
+%H A324014 Alois P. Heinz, <a href="/A324014/b324014.txt">Table of n, a(n) for n = 0..1028</a> (first 48 terms from Martin Fuller)
 %H A324014 David Callan, <a href="https://arxiv.org/abs/math/0508052">On conjugates for set partitions and integer compositions</a> [math.CO].
+%F A324014 If B(x) is the g.f. of A002872, then G.f.: 1 + x^2/(1-x^2)*B(x^2/(1-x^2)) + x^3*(1-x)/((1+x^2)*(1-2*x^2))*B(x^2/(1-2*x^2)). - _Vladeta Jovovic_, Dec 18 2026
 %e A324014 The  a(3) = 1 through a(6) = 9 self-complementary set partitions with no cyclical adjacencies:
 %e A324014   {{1}{2}{3}}  {{13}{24}}      {{14}{25}{3}}      {{135}{246}}
 %e A324014                {{1}{2}{3}{4}}  {{1}{24}{3}{5}}    {{13}{25}{46}}
@@ -16,11 +17,22 @@
 %e A324014                                                   {{15}{26}{3}{4}}
 %e A324014                                                   {{1}{25}{3}{4}{6}}
 %e A324014                                                   {{1}{2}{3}{4}{5}{6}}
+%p A324014 b:= proc(n) option remember; `if`(n=0, 1, add((1+
+%p A324014       2^(j-1))*binomial(n-1, j-1)*b(n-j), j=1..n))
+%p A324014     end:
+%p A324014 g:= proc(n, t) option remember;
+%p A324014        add(b(k)*t^(n-k)*binomial(n, k), k=0..n)
+%p A324014     end:
+%p A324014 a:= proc(n) option remember; `if`(n<3, [1,0,1][n+1],
+%p A324014       `if`(n::odd, g((n-3)/2, 2), g(n/2-1, 1)+
+%p A324014          g(n/2-2, 1)-g(n/2-2, 2))-a(n-2))
+%p A324014     end:
+%p A324014 seq(a(n), n=0..32);  # _Alois P. Heinz_, Dec 18 2026
 %t A324014 sps[{}]:={{}};sps[set:{i_,___}]:=Join@@Function[s,Prepend[#,s]&/@sps[Complement[set,s]]]/@Cases[Subsets[set],{i,___}];
 %t A324014 cmp[stn_]:=Union[Sort[Max@@Join@@stn+1-#]&/@stn];
 %t A324014 Table[Select[sps[Range[n]],And[cmp[#]==Sort[#],Total[If[First[#]==1&&Last[#]==n,1,0]+Count[Subtract@@@Partition[#,2,1],-1]&/@#]==0]&]//Length,{n,0,10}]
-%Y A324014 Cf. A000110, A000296, A001610, A080107 (self-complementary), A169985, A324012 (self-conjugate), A324015.
-%K A324014 nonn
+%Y A324014 Cf. A000110, A000296, A001610, A002872, A080107 (self-complementary), A169985, A324012 (self-conjugate), A324015.
+%K A324014 nonn,changed
 %O A324014 0,5
 %A A324014 _Gus Wiseman_, Feb 12 2019
 %E A324014 a(13) onward from _Martin Fuller_, Mar 12 2026

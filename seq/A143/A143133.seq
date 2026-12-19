@@ -1,12 +1,43 @@
-%I A143133 #14 Oct 09 2026 00:06:59
+%I A143133 #20 Dec 18 2026 10:58:46
 %S A143133 1025024,101376,2843456,510528,2874672,704208,1787376,754144,1118048,
 %T A143133 353352,375208,42112,308480,15232,87436,8576,57272,11192,2248,0,7828,
 %U A143133 2472,444,356,3680,0,0,0,76,4
 %N A143133 Number of cribbage hands with score n when flush points are omitted.
 %C A143133 A hand consists of four unordered cards and a distinguished starter card. Standard hand scoring, including flush points, gives A066354. - _Eric W. Weisstein_, Oct 06 2026
+%C A143133 The mean score is Sum_{n>=0} n*a(n) / Sum_{n>=0} a(n) = 61399320/12994800 = 4.72491... - _Holger Sindbaek_, Dec 18 2026
 %H A143133 American Cribbage Congress, <a href="https://www.cribbage.org/NewSite/rules/rulebook_2025.pdf">Cribbage Tournament Rules (2025)</a>, Section 1.7.
+%H A143133 Holger Sindbaek, <a href="https://worldofcardgames.com/cribbage-hand-scores">Cribbage hand scores: how often each score comes up</a>, World of Card Games, 2026.
+%o A143133 (Python)
+%o A143133 from functools import lru_cache
+%o A143133 from itertools import combinations
+%o A143133 @lru_cache(maxsize=None)
+%o A143133 def rank_points(ranks):
+%o A143133     # Fifteens, pairs and runs of five sorted ranks (1 = ace, 13 = king).
+%o A143133     points = 0
+%o A143133     for size in range(2, 6):
+%o A143133         for cards in combinations(ranks, size):
+%o A143133             if sum(min(rank, 10) for rank in cards) == 15:
+%o A143133                 points += 2
+%o A143133             if size == 2 and cards[0] == cards[1]:
+%o A143133                 points += 2
+%o A143133     for length in (5, 4, 3):  # only the longest runs count
+%o A143133         runs = sum(1 for cards in combinations(ranks, length)
+%o A143133                    if all(a + 1 == b for a, b in zip(cards, cards[1:])))
+%o A143133         if runs:
+%o A143133             return points + runs * length
+%o A143133     return points
+%o A143133 a = [0] * 30
+%o A143133 deck = [(rank, suit) for suit in range(4) for rank in range(1, 14)]
+%o A143133 for five in combinations(deck, 5):
+%o A143133     base = rank_points(tuple(sorted(rank for rank, suit in five)))
+%o A143133     for starter in five:  # each of the five cards is the starter in turn
+%o A143133         nobs = any(rank == 11 and suit == starter[1]
+%o A143133                    for rank, suit in five if (rank, suit) != starter)
+%o A143133         a[base + nobs] += 1
+%o A143133 print(a)  # _Holger Sindbaek_, Dec 18 2026
 %Y A143133 Cf. A066354 (standard hand scoring, including flush points). [Corrected by _Eric W. Weisstein_, Oct 06 2026]
-%K A143133 nonn,fini,full
+%Y A143133 Cf. A346266 (crib scoring).
+%K A143133 nonn,fini,full,changed
 %O A143133 0,1
 %A A143133 _Eric W. Weisstein_, Jul 26 2008
 %E A143133 Name corrected by _Eric W. Weisstein_, Oct 06 2026
