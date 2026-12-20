@@ -1,0 +1,126 @@
+%I A403315 #33 Dec 19 2026 03:58:29
+%S A403315 0,1,0,-1,0,1,0,2,0,1,0,-1,0,1,0,-2,0,1,0,-1,0,1,0,2,1,0,1,-1,1,0,1,3,
+%T A403315 1,0,1,-1,1,0,1,2,0,1,0,-1,0,1,0,-2,-1,0,-1,1,0,-1,0,2,0,-1,0,1,-1,0,
+%U A403315 -1,-3,-1,0,-1,1,0,-1,0,2,0,-1,0,1,-1,0,-1,-2,0,1,0,-1,0,1,0,2,1,0,1,-1,1,0,1,3,2,1,2,0,1,2,1,-1,1,2,0,2,1,2,0,-2,0,2,1,2,0,2,1,-1,1,2,1,0,2,1,2
+%N A403315 Signed delta sequence for 2-close Gray codes whose initial runs of 2^k words are Gray cycles.
+%C A403315 For every k >= 1, the terms a(1), ..., a(2^k - 1) use only the k positions -floor((k-1)/2) .. ceil((k-1)/2) and form a Gray code for all 2^k words on these positions.
+%C A403315 A Gray code is 2-close if the positions changed in any two successive transitions differ by at most 2. Here |a(i+1) - a(i)| is 1 or 2 for all i. 1-close Gray codes exist only for word lengths n <= 6, so 2-close is the best possible. Most steps have size 1; the fraction of steps of size 2 (i with |a(i+1) - a(i)| = 2) tends to 1/12.
+%C A403315 The sequence of the first 2^k words is a Gray cycle for k bits. For k >= 5 this cycle is 2-close only as a path, not as a cycle (the transitions from the last word to the first and second are not 2-close).
+%H A403315 Joerg Arndt, <a href="/A403315/b403315.txt">Table of n, a(n) for n = 1..32767</a>
+%H A403315 Joerg Arndt, <a href="https://jjj.de/fxt/demo/comb/#gray-2close-nested-cycles-delta">C++ programs</a> (FXT library).
+%F A403315 a(2^k) = (-1)^(k+1) * ceiling(k/2) for k >= 1.
+%e A403315 Example for word length 5 (signed positions -2..2, position -2 is the rightmost bit, position 2 the leftmost); each row gives the word, the bit changed to obtain the next word, and the signed position of that bit:
+%e A403315     no:  word  change  transition
+%e A403315     00:  .....  ..1..   0  <--= sequence starts
+%e A403315     01:  ..1..  .1...   1  <--= unit vector: words 0..1 are a Gray cycle on 1 bit
+%e A403315     02:  .11..  ..1..   0
+%e A403315     03:  .1...  ...1.  -1  <--= unit vector: words 0..3 are a Gray cycle on 2 bits
+%e A403315     04:  .1.1.  ..1..   0
+%e A403315     05:  .111.  .1...   1
+%e A403315     06:  ..11.  ..1..   0
+%e A403315     07:  ...1.  1....   2  <--= unit vector: words 0..7 are a Gray cycle on 3 bits
+%e A403315     08:  1..1.  ..1..   0
+%e A403315     09:  1.11.  .1...   1
+%e A403315     10:  1111.  ..1..   0
+%e A403315     11:  11.1.  ...1.  -1
+%e A403315     12:  11...  ..1..   0
+%e A403315     13:  111..  .1...   1
+%e A403315     14:  1.1..  ..1..   0
+%e A403315     15:  1....  ....1  -2  <--= unit vector: words 0..15 are a Gray cycle on 4 bits
+%e A403315     16:  1...1  ..1..   0
+%e A403315     17:  1.1.1  .1...   1
+%e A403315     18:  111.1  ..1..   0
+%e A403315     19:  11..1  ...1.  -1
+%e A403315     20:  11.11  ..1..   0
+%e A403315     21:  11111  .1...   1
+%e A403315     22:  1.111  ..1..   0
+%e A403315     23:  1..11  1....   2
+%e A403315     24:  ...11  .1...   1
+%e A403315     25:  .1.11  ..1..   0
+%e A403315     26:  .1111  .1...   1
+%e A403315     27:  ..111  ...1.  -1
+%e A403315     28:  ..1.1  .1...   1
+%e A403315     29:  .11.1  ..1..   0
+%e A403315     30:  .1..1  .1...   1
+%e A403315     31:  ....1          3  <--= unit vector: words 0..31 are a Gray cycle on 5 bits
+%e A403315 For switching back to the initial (all-zero) word one needs the delta [....1], which is 2-close to the initial delta [..1..], but not to the preceding one, [.1...].
+%o A403315 (Python)
+%o A403315 import sys
+%o A403315 sys.setrecursionlimit(10000)
+%o A403315 # 5-bit paths for the pairs (f,l) reached from (0,j-2) by the recursion
+%o A403315 B5 = {(0,3):"0102321234321232101232123432123", (3,4):"3210123121012343212321012321234",
+%o A403315       (3,1):"3210123212343212321012321234321", (1,4):"1213210123212343212321012321234",
+%o A403315       (0,1):"0123212343212321012343231234321", (4,3):"4321012343210121321012343210123",
+%o A403315       (4,1):"4321232101232123432123210123121", (1,3):"1012321234321232101232123432123",
+%o A403315       (1,0):"1234321012343213234321012343210", (3,0):"3210123432312343210123432123210"}
+%o A403315 def P(m, f, l):  # 2-close Gray path, length m, first change f, last change l
+%o A403315     if m == 5: return [int(c) for c in B5[(f, l)]]
+%o A403315     if f <= m-2 and l <= m-2:  # back: new position m-1
+%o A403315         return P(m-1, f, m-3) + [m-1] + P(m-1, m-3, l)
+%o A403315     return [x+1 for x in P(m-1, f-1, 1)] + [0] + [x+1 for x in P(m-1, 1, l-1)]  # front
+%o A403315 SMALL = {1: [0], 2: [0,1,0], 3: [0,1,0,2,1,0,1], 4: [0,1,0,2,1,0,1,3,1,0,2,0,1,0,2]}
+%o A403315 def A(j): return SMALL[j] if j <= 4 else P(j, 0, j-2)
+%o A403315 def Q(m):  # path from 0 to unit vector e_0, first change 1, last change m-2
+%o A403315     if m == 2: return [1,0,1]
+%o A403315     a = A(m-2)
+%o A403315     return [x+1 for x in a + [m-2] + a[::-1]] + [0] + [(m-2-x)+1 for x in Q(m-1)][::-1]
+%o A403315 def seq(n):  # the first 2^n - 1 terms
+%o A403315     D, lo, hi, c = [0], 0, 0, 0
+%o A403315     for k in range(1, n):
+%o A403315         cn = hi+1 if k % 2 else lo-1          # new position: top for odd k
+%o A403315         if k == 1:   H = [0]
+%o A403315         elif c == lo: H = [lo+x for x in Q(k)][::-1]
+%o A403315         else:         H = [hi-x for x in Q(k)][::-1]
+%o A403315         D += [cn] + H
+%o A403315         if k % 2: hi = cn
+%o A403315         else:     lo = cn
+%o A403315         c = cn
+%o A403315     return D
+%o A403315 if __name__ == "__main__": print(seq(7))
+%o A403315 # Code and algorithm generated with help of AI.
+%o A403315 (Julia)
+%o A403315 function seed(i,j)
+%o A403315     p = [i]
+%o A403315     seen = Set([0, 1 << i])
+%o A403315     function visit(w,x,b)
+%o A403315         length(p) == 31 && return x == j
+%o A403315         for y in 0:4
+%o A403315             xor(w, 1 << y); c = abs(x-y)-1
+%o A403315             (v in seen || c > b) && continue
+%o A403315             push!(seen,v); push!(p,y)
+%o A403315             visit(v,y,b-c) && return true
+%o A403315             pop!(p); delete!(seen,v)
+%o A403315         end
+%o A403315         false
+%o A403315     end
+%o A403315     visit(1 << i,i,(i+j)%2) || error("No path")
+%o A403315     p
+%o A403315 end
+%o A403315 const cache = Dict{Tuple{Int,Int},Vector{Int}}()
+%o A403315 function graypath(n,i,j)
+%o A403315     if n == 5
+%o A403315         return get!(() -> seed(i,j), cache, (i,j))
+%o A403315     elseif max(i,j) == n-1
+%o A403315         return [graypath(n-1,i-1,1) .+ 1; 0;
+%o A403315                 graypath(n-1,1,j-1) .+ 1]
+%o A403315     end
+%o A403315     [graypath(n-1,i,n-3); n-1; graypath(n-1,n-3,j)]
+%o A403315 end
+%o A403315 function A403315(k)
+%o A403315     a = [0,1,0,-1,0,1,0,2,0,1,0,-1,0,1,0]
+%o A403315     k ≤ 4 && return a[1:2^k-1]
+%o A403315     for n in 2:k-3
+%o A403315         l = n < 5 ? ([0,1,0],[0,1,0,2,1,0,1],[0,1,0,2,1,0,1,3,1,0,2,0,1,0,2])[n-1] : graypath(n, 0, n-2)
+%o A403315         s = (-1)^(n+1)
+%o A403315         t = s .* ([l; n; reverse(l)] .- n÷2)
+%o A403315         h = (length(a)+1)÷2
+%o A403315         a = [a; s*((n+3)÷2); a[end:-1:h]; t]
+%o A403315     end
+%o A403315     a
+%o A403315 end
+%o A403315 A403315(6) |> println  # _Peter Luschny_, Dec 16 2026
+%o A403315 # Code and algorithm generated with help of AI.
+%Y A403315 Cf. A402919 (2-close as well, but length-(2^k-1) prefixes are paths, not cycles).
+%K A403315 sign,new
+%O A403315 1,8
+%A A403315 _Joerg Arndt_, Dec 15 2026
