@@ -1,9 +1,11 @@
-%I A384318 #14 Jun 11 2025 23:41:02
+%I A384318 #20 Dec 20 2026 15:26:44
 %S A384318 0,0,0,1,1,1,3,4,4,5,9,10,13,15,17,26,29,36,43,49,57,74,84,101,118,
-%T A384318 136,158,181,219,248,291
+%T A384318 136,158,181,219,248,291,334,384,440,501,570,661,747,855,973,1104,
+%U A384318 1250,1414,1594,1794,2037,2284,2575,2893,3250,3643,4081,4564,5096,5688,6360
 %N A384318 Number of strict integer partitions of n that are not maximally refined.
 %C A384318 This is the number of strict integer partitions of n containing at least one sum of distinct non-parts.
 %C A384318 Conjecture: Also the number of strict integer partitions of n such that it is possible in more than one way to choose a disjoint family of strict integer partitions, one of each part.
+%H A384318 Mus'ab Banat, <a href="/A384318/b384318.txt">Table of n, a(n) for n = 0..300</a>
 %F A384318 a(n) = A000009(n) - A179009(n).
 %e A384318 For y = (5,4,2) we have 4 = 3+1 so y is counted under a(11).
 %e A384318 On the other hand, no part of z = (6,4,1) is a subset-sum of the non-parts {2,3,5}, so z is not counted under a(11).
@@ -20,6 +22,19 @@
 %e A384318                                                       (8,2,1)
 %t A384318 nonsets[y_]:=If[Length[y]==0,{},Rest[Subsets[Complement[Range[Max@@y],y]]]];
 %t A384318 Table[Length[Select[IntegerPartitions[n],UnsameQ@@#&&Intersection[#,Total/@nonsets[#]]!={}&]],{n,0,30}]
+%o A384318 (PARI)
+%o A384318 okpair(k, b) = { for(i=1, (k-1)\2, if(bittest(b, i) && bittest(b, k-i), return(0))); 1; }
+%o A384318 dfs179(k, rem, w, b, N, a) = {
+%o A384318   if(k<=rem && okpair(k, b), a[N-(rem-k)+1]++; a=dfs179(k+1, rem-k, w+1, b, N, a));
+%o A384318   if(k+1<=rem && k<=2*w+1, a=dfs179(k+1, rem, w, bitor(b, 1<<k), N, a));
+%o A384318   a;
+%o A384318 }
+%o A384318 seq(N) = {
+%o A384318   my(q=Vec(prod(k=1, N, 1+x^k+O(x^(N+1))), N+1), a=vector(N+1));
+%o A384318   a[1]=1;
+%o A384318   a=dfs179(1, N, 0, 0, N, a);
+%o A384318   vector(N+1, i, q[i]-a[i]);
+%o A384318 } \\ _Mus'ab Banat_, Dec 19 2026
 %Y A384318 The strict complement is A179009, ranks A383707.
 %Y A384318 The non-strict version for at least one choice is A383708, for none A383710.
 %Y A384318 The non-strict version is A384317, ranks A384321, complement A384392, ranks A384320.
@@ -27,6 +42,7 @@
 %Y A384318 For subsets instead of partitions we have A384350, complement A326080.
 %Y A384318 Cf. A357982, A383706 (disjoint), A384319, A384323 (non-strict).
 %Y A384318 Cf. A048767, A098859, A179822, A239455, A279375, A317142, A351293, A382525, A383533, A383711, A384391.
-%K A384318 nonn,more
+%K A384318 nonn,changed
 %O A384318 0,7
 %A A384318 _Gus Wiseman_, May 28 2025
+%E A384318 a(31)-a(55) from _Mus'ab Banat_, Dec 19 2026
