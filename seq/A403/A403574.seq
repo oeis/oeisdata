@@ -1,0 +1,35 @@
+%I A403574 #13 Dec 21 2026 13:50:57
+%S A403574 14,16,22,24,30,32,40,48,56,64,80,88,96,104,112,120,128,144,160,176,
+%T A403574 192,208,224,240,256,272,288,304,320,336,352,368,384,400,416,432,448,
+%U A403574 464,480,496,512,528,544,560,576,592,608,624,640,656,672,688
+%N A403574 Numbers m >= 8 such that 7, 8, m+1, m+2, ..., 2m can be arranged in a sequence that starts with 7, 8 and contains no monotone 3-term arithmetic progression as a subsequence.
+%C A403574 A monotone 3-term arithmetic progression as a subsequence means positions i < j < k with s(i), s(j), s(k) in arithmetic progression and either increasing or decreasing.
+%C A403574 Motivated by Erdos problem 197 (whether the positive integers can be split into two sets, each of which can be listed with no monotone 3-term arithmetic progression). In such a listing of an infinite set containing x and x+1, eventually every element comes after x and x+1, so whether a block (m, 2m] can follow two consecutive elements x, x+1 is a local obstruction. Here x = 7.
+%C A403574 Equivalently (subtract m from the block): numbers m such that 1..m can be ordered with no monotone 3-term arithmetic progression so that m-6 and m-5 come before 1, m-4 and m-3 before 2, m-2 and m-1 before 3, and m before 4.
+%C A403574 For m > 128, m is a term if and only if m is a multiple of 16. The "if" part is proved by an explicit recursive construction (even elements first, then odd elements, with one element moved at each of three levels). The "only if" part combines an exhaustive SAT search for m <= 700 with a computer-assisted rigidity argument (zigzag and gap lemmas of Sharma applied to the residue classes mod 2^k, k <= 5), which covers all m >= 400.
+%C A403574 For 32 <= m <= 128 the terms are the multiples of 8 except 72.
+%C A403574 Analogs for other x (same methods): for x = 6 and m > 120, m works if and only if m == 0, 9, 10 or 15 (mod 16); for x = 5 and m > 65, m works if and only if m mod 16 is not 1, 2, 5, 10 or 13; for x = 4 every m >= 32 works. For x >= 8 only finitely many m work, by a theorem of A. Lopez (the block [M, 2M+6] with two earlier consecutive anchors admits no such order for M >= 8).
+%F A403574 a(n) = 16*(n-9) for n >= 17.
+%e A403574 14 is a term: 7, 8, 22, 26, 28, 18, 20, 24, 23, 27, 25, 16, 15, 19, 17, 21 contains no monotone 3-term arithmetic progression.
+%o A403574 (Python) # requires python-sat
+%o A403574 from itertools import combinations
+%o A403574 from pysat.solvers import Glucose4
+%o A403574 def isok(m, x=7):
+%o A403574     E = [x, x+1] + list(range(m+1, 2*m+1)); n = len(E); S = set(E)
+%o A403574     p = {e: i for i, e in enumerate(E)}
+%o A403574     v = lambda a, b: a*n + b + 1 if a < b else -(b*n + a + 1)
+%o A403574     s = Glucose4()
+%o A403574     s.add_clause([v(0, 1)])
+%o A403574     for i in range(2, n): s.add_clause([v(0, i)]); s.add_clause([v(1, i)])
+%o A403574     for a, b, c in combinations(range(n), 3):
+%o A403574         s.add_clause([-v(a, b), -v(b, c), v(a, c)]); s.add_clause([v(a, b), v(b, c), -v(a, c)])
+%o A403574     for a, c in combinations(E, 2):
+%o A403574         if (a + c) % 2 == 0 and (a + c)//2 in S:
+%o A403574             i, j, k = p[a], p[(a + c)//2], p[c]
+%o A403574             s.add_clause([-v(i, j), -v(j, k)]); s.add_clause([v(i, j), v(j, k)])
+%o A403574     return s.solve()
+%o A403574 print([m for m in range(8, 101) if isok(m)])
+%Y A403574 Cf. A003278.
+%K A403574 nonn,easy,unreviewed,new
+%O A403574 1,1
+%A A403574 _Yoonchan Koh_, Dec 12 2026

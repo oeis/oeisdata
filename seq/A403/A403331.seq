@@ -1,0 +1,42 @@
+%I A403331 #18 Dec 21 2026 13:32:57
+%S A403331 1,1,3,9,118,5458,1213811,798144132
+%N A403331 Number of exchange structures of simple digraphs with n unlabeled nodes.
+%C A403331 For a simple digraph D (no loops; arcs u->v and v->u may both be present), the exchange structure X(D) is defined as follows. It is the set of all pairs of k-tuples ((a_1,...,a_k), (b_1,...,b_k)), k >= 1, of 2k distinct nodes such that D has pairwise node-disjoint directed paths P_1, ..., P_k with P_i going from a_i to b_i.
+%C A403331 a(n) is the number of distinct exchange structures X(D) of digraphs D on n nodes, counted up to renaming of the nodes. Isomorphic digraphs have isomorphic exchange structures, but nonisomorphic digraphs can share one, so a(n) <= A000273(n).
+%C A403331 The pairs with k = 1 form the reachability relation of D, which is an arbitrary preorder, so a(n) >= A001930(n). For n <= 3 only k = 1 is possible, so there a(n) = A001930(n).
+%C A403331 For n = 7, 736260729 of the A000273(7) = 882033440 digraphs (83.5%) are the only digraph with their exchange structure, up to isomorphism.
+%C A403331 The terms were computed from all A000273(n) digraphs, generated with nauty's geng and directg. For every digraph, X(D) was computed and brought into a canonical form under node renaming.
+%C A403331 For n <= 6: two independent canonical forms were used, a nauty canonical labeling and color refinement followed by the lexicographically largest image. They group the digraphs identically.
+%C A403331 For n = 7: the second method was used. The total number of digraphs processed equals A000273(7) = 882033440. The terms for n <= 5 were also confirmed by the brute-force program below.
+%e A403331 a(2) = 3: the digraphs on 2 nodes have the exchange structures {}, {((1),(2))} and {((1),(2)), ((2),(1))}.
+%e A403331 a(4) = 118 > A001930(4) = 33. For example, the directed 4-cycle 1->2->3->4->1 and the complete digraph on 4 nodes have the same reachability relation (all pairs). They differ for k = 2: in the 4-cycle, ((1,3),(2,4)) is in X(D) but ((1,3),(4,2)) is not.
+%o A403331 (Python)
+%o A403331 from itertools import combinations, permutations, product
+%o A403331 def linkings(n):  # sets {a_1->b_1, ..., a_k->b_k} of disjoint pairs
+%o A403331     return [tuple(zip(A, B)) for k in range(1, n//2 + 1)
+%o A403331             for A in combinations(range(n), k)
+%o A403331             for B in permutations([v for v in range(n) if v not in A], k)]
+%o A403331 def routable(out, pairs, blocked):  # node-disjoint paths a->b avoiding blocked
+%o A403331     if not pairs: return True
+%o A403331     (a, b), rest = pairs[0], pairs[1:]
+%o A403331     def dfs(v, used):
+%o A403331         if b in out[v] and routable(out, rest, blocked | used): return True
+%o A403331         return any(dfs(w, used | {w}) for w in out[v] if w not in used | blocked)
+%o A403331     return dfs(a, {a})
+%o A403331 def structures(n):  # exchange structures of all digraphs on {0..n-1}
+%o A403331     arcs = [(u, v) for u in range(n) for v in range(n) if u != v]
+%o A403331     L, S = linkings(n), set()
+%o A403331     for bits in product((0, 1), repeat=len(arcs)):
+%o A403331         out = [set() for _ in range(n)]
+%o A403331         for (u, v), x in zip(arcs, bits):
+%o A403331             if x: out[u].add(v)
+%o A403331         S.add(frozenset(l for l in L if routable(out, l, {x for p in l for x in p})))
+%o A403331     return S
+%o A403331 def a(n):
+%o A403331     return len({min(tuple(sorted(tuple(sorted((p[x], p[y]) for x, y in l)) for l in X))
+%o A403331                     for p in permutations(range(n))) for X in structures(n)})
+%o A403331 print([a(n) for n in range(5)])
+%Y A403331 Cf. A000273, A001930.
+%K A403331 nonn,hard,more,unreviewed,new
+%O A403331 0,3
+%A A403331 _Immanuel Albrecht_, Dec 07 2026
