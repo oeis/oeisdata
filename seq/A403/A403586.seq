@@ -1,0 +1,38 @@
+%I A403586 #13 Dec 22 2026 11:30:34
+%S A403586 0,1,0,2,6,9,25,35,245,618,2549,6167,20929,121468,423726,2015616,
+%T A403586 6686799,31227670,114264024,679755934,3236179602,17100805588,
+%U A403586 82428965707,359547315802,1754004653787,7388486706895,54446945441941
+%N A403586 Number of undirected Hamiltonian cycles in the graph on {0, ..., n-1} in which i and j are adjacent if and only if |i - j| is a triangular number.
+%e A403586 a(4) = 1: the only Hamiltonian cycle is 0-1-2-3-0.
+%o A403586 (Python)
+%o A403586 def a(n):
+%o A403586     if n < 4:
+%o A403586         return 0
+%o A403586     w = n.bit_length()  # endpoint bits; avoids any fixed-width bound on n
+%o A403586     low = (1 << w) - 1
+%o A403586     T = {k*(k+1)//2 for k in range(1, n)}
+%o A403586     adj = [[(1 << j, j) for j in range(n) if j != i and abs(i-j) in T] for i in range(n)]
+%o A403586     def half(s):
+%o A403586         dp = {1 << w: 1}
+%o A403586         for _ in range(s):
+%o A403586             nd = {}
+%o A403586             for key, c in dp.items():
+%o A403586                 m, i = key >> w, key & low
+%o A403586                 for b, j in adj[i]:
+%o A403586                     if not (m & b):
+%o A403586                         nk = ((m | b) << w) | j
+%o A403586                         nd[nk] = nd.get(nk, 0) + c
+%o A403586             dp = nd
+%o A403586         return dp
+%o A403586     h, full = n // 2, (1 << n) - 1
+%o A403586     dp1 = half(h)
+%o A403586     dp2 = dp1 if n == 2 * h else half(n - h)
+%o A403586     tot = 0
+%o A403586     for k, c in dp1.items():
+%o A403586         i = k & low
+%o A403586         tot += c * dp2.get((((full ^ (k >> w)) | 1 | (1 << i)) << w) | i, 0)
+%o A403586     return tot // 2
+%Y A403586 Cf. A000217, A116980, A228626, A229543, A242519.
+%K A403586 nonn,more,new
+%O A403586 3,4
+%A A403586 _Alp Albayrak_, Dec 12 2026

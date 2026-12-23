@@ -1,4 +1,4 @@
-%I A402943 #7 Dec 07 2026 20:01:37
+%I A402943 #11 Dec 22 2026 08:18:13
 %S A402943 1,8,16,32,64,128,216,256,432,512,864,1024,1296,1728,2048,2592,3456,
 %T A402943 4096,5184,6912,7776,8192,10368,13824,15552,16384,20736,27000,27648,
 %U A402943 31104,32768,41472,46656,54000,55296,62208,65536,82944,93312,108000,110592,124416,131072
@@ -27,7 +27,43 @@
 %t A402943 (* First, load function f from A025487, then: *)
 %t A402943 rad[x_] := Times @@ FactorInteger[x][[All, 1]]; Union@ Select[Join @@ f[7], Divisible[#, rad[#]^3] &]
 %o A402943 (PARI) isok(k) = if(k == 1, 1, my(f = factor(k), p = f[, 1], e = f[, 2]); vecmin(e) > 2 && vecsort(e, , 4) == e && primepi(p[#p]) == #p);
+%o A402943 (Python)
+%o A402943 from functools import lru_cache
+%o A402943 from itertools import count
+%o A402943 from sympy import prime, integer_log, primorial
+%o A402943 from oeis_sequences.OEISsequences import bisection
+%o A402943 def A402943(n):
+%o A402943     @lru_cache(maxsize=None)
+%o A402943     def g(x, m, j): return sum(g(x//(prime(m)**i), m-1, i) for i in range(j,integer_log(x, prime(m))[0]+1)) if m-1 else max(0,x.bit_length()-j)
+%o A402943     def f(x):
+%o A402943         c = n-1+x
+%o A402943         for k in count(1):
+%o A402943             if primorial(k)>x:
+%o A402943                 break
+%o A402943             c -= g(x,k,3)
+%o A402943         return c
+%o A402943     return bisection(f,n,n) # _Chai Wah Wu_, Dec 21 2026
+%o A402943 (Python)
+%o A402943 from heapq import heappush, heappop
+%o A402943 from itertools import islice
+%o A402943 from sympy import factorint, prevprime, nextprime
+%o A402943 def A402943_gen(): # generator of terms if first n terms of sequence is desired
+%o A402943     h, hset = [1], {1}
+%o A402943     while True:
+%o A402943         yield (m:=heappop(h))
+%o A402943         ps = factorint(m)
+%o A402943         for p in ps:
+%o A402943             if p == 2 or ps[prevprime(p)]>ps[p]:
+%o A402943                 mp = m*p
+%o A402943                 if mp not in hset:
+%o A402943                     heappush(h,mp)
+%o A402943                     hset.add(mp)
+%o A402943         mp = m*nextprime(max(ps.keys(),default=1))**3
+%o A402943         if mp not in hset:
+%o A402943             heappush(h,mp)
+%o A402943             hset.add(mp)
+%o A402943 A402943_list = list(islice(A402943_gen(),40)) # _Chai Wah Wu_, Dec 21 2026
 %Y A402943 Cf. A002110, A025487, A036966, A181800.
-%K A402943 nonn,new
+%K A402943 nonn,changed
 %O A402943 1,2
 %A A402943 _Michael De Vlieger_ and _Amiram Eldar_, Nov 29 2026

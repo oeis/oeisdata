@@ -1,0 +1,41 @@
+%I A403964 #14 Dec 22 2026 17:35:42
+%S A403964 0,1,3,10,10,49,49,348,348,341,341,3926,3926,43437,43437,78472,78472,
+%T A403964 -2286593,-2286593,489758118,489758118,-4642583005,-4642583005,
+%U A403964 1274639124380,1274639124380,-18040798028049,-18040798028049,299981917917886,299981917917886,-167911705110806747
+%N A403964 a(n) = n# * Sum_{k=0..n-1} Bernoulli(k, 1), where n# is the primorial A034386(n).
+%H A403964 Paolo Xausa, <a href="/A403964/b403964.txt">Table of n, a(n) for n = 0..526</a>
+%p A403964 primorial := proc(n) option remember; local k; mul(k, k=select(isprime, [seq(1..n)])) end:
+%p A403964 a := n -> local i; primorial(n)*add(bernoulli(i, 1), i = 0..n-1):
+%p A403964 seq(a(n), n = 0..29);
+%t A403964 A403964[n_] := Sum[BernoulliB[k, 1], {k, 0, n-1}]*Times @@ Prime[Range[PrimePi[n]]];
+%t A403964 Array[A403964, 35, 0] (* _Paolo Xausa_, Dec 22 2026 *)
+%t A403964 (* Alternative: *)
+%t A403964 Join[{0}, Accumulate[BernoulliB[Most[#], 1]]*FoldList[If[PrimeQ[#2], #*#2, #] &, Rest[#]]] & [Range[0, 34]] (* _Paolo Xausa_, Dec 22 2026 *)
+%o A403964 (Python)
+%o A403964 from sympy import bernoulli, isprime
+%o A403964 from math import prod
+%o A403964 from functools import cache
+%o A403964 @cache
+%o A403964 def primorial(n) -> int:
+%o A403964     return prod(k for k in range(1, n+1) if isprime(k))
+%o A403964 def a(n) -> int:
+%o A403964     return primorial(n)*sum(bernoulli(i, 1) for i in range(n))
+%o A403964 print([a(n) for n in range(30)])
+%o A403964 (Python)  # This implementation was suggested by ChatGPT:
+%o A403964 from math import comb
+%o A403964 from sympy import isprime
+%o A403964 def A403964_gen(N):
+%o A403964     a = [0]; p = 1
+%o A403964     yield 0
+%o A403964     for n in range(1, N + 1):
+%o A403964         if isprime(n):
+%o A403964             p *= n
+%o A403964             a = [n * x for x in a]
+%o A403964         s = sum((comb(n, k) - comb(n, k - 1)) * a[k] for k in range(1, n))
+%o A403964         a.append(p + s // n)
+%o A403964         yield a[-1]
+%o A403964 print(list(A403964_gen(29)))
+%Y A403964 Cf. A034386, A402661, A403966.
+%K A403964 sign,new
+%O A403964 0,3
+%A A403964 _Peter Luschny_, Dec 20 2026
