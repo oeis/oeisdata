@@ -1,0 +1,67 @@
+%I A403642 #7 Dec 23 2026 14:18:02
+%S A403642 1,1,1,2,2,2,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,8,2,3,1,1,1,1,2,1,1,2,
+%T A403642 4,1,1,3,1,1,1,3,1,1,1,2,3,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,5,1,1,1,1,
+%U A403642 1,1,1,1,1,2,2,1,2,1,1,3,1,1,1,3,3,1,3
+%N A403642 Number of primitive 3 X 3 magic squares of nine distinct positive integers with central entry A403641(n)^2, exactly six square entries and two complete lines of squares through the center, up to rotation and reflection.
+%C A403642 For q = A403641(n), count only magic squares with central entry q^2 that satisfy the conditions in A403641. The magic sum is 3*q^2. Rotations and reflections of the same magic square count as one.
+%C A403642 A pair of arithmetic progressions of squares with the same middle term q^2 can sometimes be arranged in more than one way to give such a magic square. A403643(n) counts the different pairs of progressions, so A403643(n) <= a(n).
+%C A403642 For the 1315 terms of A403641 below 2^20, the sum of the corresponding terms of this sequence is 1873. Of these 1873 magic squares, 426 have no diagonal of squares, 1131 have one and 316 have two. The magic square with seven square entries at q = 425 (A221669) is not counted here.
+%H A403642 Edward Schmidt, <a href="/A403642/b403642.txt">Table of n, a(n) for n = 1..1315</a>
+%H A403642 Edward Schmidt, <a href="/A403643/a403643.txt">Primitive 3 X 3 magic squares with exactly six square entries and two complete lines of squares through the center</a>.
+%F A403642 Let q = A403641(n) and C = q^2. Then a(n) is the number of integer pairs (d, e) with 0 < d < e, d+e < C, e != 2*d and gcd(C,d,e) = 1 for which the array in A403641 has exactly six square entries and two complete lines of squares through the center.
+%F A403642 Each choice of d and e counts one magic square up to rotation and reflection. A403643(n) <= a(n) <= 6*A403643(n).
+%e A403642 For q = A403641(1) = 25, the only magic square is the one shown in A403641, so a(1) = 1.
+%e A403642 For q = A403641(5) = 185, the two magic squares are
+%e A403642   [ 40105,  49^2, 60169 ]
+%e A403642   [ 233^2, 185^2, 119^2 ]
+%e A403642   [  91^2, 257^2, 28345 ]
+%e A403642 and
+%e A403642   [ 45985,  49^2, 233^2 ]
+%e A403642   [ 42529, 185^2, 161^2 ]
+%e A403642   [ 119^2, 257^2, 22465 ]
+%e A403642 In each array every row, column and diagonal sums to 3*185^2 = 102675. The same five squares lie on the two complete lines of squares through the center in both arrays. The sixth square is 91^2 in the first and 161^2 in the second. Thus a(5) = 2.
+%e A403642 For q = A403641(12) = 425, a(12) = 2.
+%e A403642 For q = A403641(24) = 1105, there are eight different magic squares, so a(24) = 8.
+%o A403642 (Python)
+%o A403642 from itertools import combinations
+%o A403642 from math import gcd, isqrt
+%o A403642 def a403642(limit=6410):
+%o A403642     # Return terms for q < limit.
+%o A403642     # lines[q], for odd q, lists every D > 0 such that
+%o A403642     # q*q - D and q*q + D are both squares.
+%o A403642     lines = {}
+%o A403642     for x in range(2, isqrt(max(0, limit - 1)) + 1):
+%o A403642         for y in range(1, x):
+%o A403642             h = x*x + y*y
+%o A403642             if h >= limit:
+%o A403642                 break
+%o A403642             if (x+y) % 2 == 0 or gcd(x, y) != 1:
+%o A403642                 continue
+%o A403642             w = 4*x*y*(x*x - y*y)
+%o A403642             for k in range(1, (limit - 1) // h + 1, 2):
+%o A403642                 lines.setdefault(k*h, []).append(k*k*w)
+%o A403642     out = []
+%o A403642     for q in sorted(lines):
+%o A403642         C = q*q
+%o A403642         grids = set()
+%o A403642         for D, E in combinations(sorted(lines[q]), 2):
+%o A403642             if gcd(C, D, E) != 1:
+%o A403642                 continue
+%o A403642             # The six ways to place the two progressions.
+%o A403642             for d, e in ((D, E), ((D+E) // 2, (E-D) // 2),
+%o A403642                          (D, E-D), (D, D+E), (E, E-D), (E, D+E)):
+%o A403642                 d, e = sorted((d, e))
+%o A403642                 if d == e or e == 2*d or d+e >= C:
+%o A403642                     continue
+%o A403642                 # The two progressions already give five squares.
+%o A403642                 rest = (z for t in (d, e, d+e, e-d) if t != D and t != E
+%o A403642                         for z in (C-t, C+t))
+%o A403642                 if sum(isqrt(z)**2 == z for z in rest) == 1:
+%o A403642                     grids.add((d, e))
+%o A403642         if grids:
+%o A403642             out.append(len(grids))
+%o A403642     return out
+%Y A403642 Cf. A221669, A403641, A403643.
+%K A403642 nonn,new
+%O A403642 1,4
+%A A403642 _Edward Schmidt_, Dec 14 2026

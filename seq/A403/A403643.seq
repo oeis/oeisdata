@@ -1,0 +1,64 @@
+%I A403643 #8 Dec 23 2026 14:46:27
+%S A403643 1,1,1,2,1,2,1,1,1,1,1,2,1,1,1,1,1,1,1,1,2,1,1,6,2,2,1,1,1,1,2,1,1,1,
+%T A403643 3,1,1,1,1,1,1,1,1,1,1,2,3,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,4,1,1,1,1,
+%U A403643 1,1,1,1,1,2,2,1,1,1,1,2,1,1,1,2,2,1,2
+%N A403643 Number of unordered pairs of distinct increasing arithmetic progressions of three squares with middle term A403641(n)^2 that occur on two lines through the center of a magic square counted by A403642(n).
+%C A403643 For q = A403641(n), every magic square counted by A403642(n) has exactly two complete lines of squares through the center. Read each line as an increasing arithmetic progression of three positive squares, with middle term q^2.
+%C A403643 Count a pair only once, regardless of the order of the two progressions or the number of magic squares in which the pair occurs.
+%C A403643 For the 1315 terms of A403641 below 2^20, the sum of the corresponding terms of this sequence is 1540, compared with 1873 magic squares in A403642. The two counts differ at 245 of these values of q. In this range 1284 of the pairs give one magic square, 179 give two and 77 give three.
+%H A403643 Edward Schmidt, <a href="/A403643/b403643.txt">Table of n, a(n) for n = 1..1315</a>
+%H A403643 Christian Boyer, <a href="http://www.multimagie.com/English/SquaresOfSquares.htm">Magic squares of squares</a>.
+%H A403643 Christian Boyer, <a href="https://doi.org/10.1007/BF02985794">Some notes on the magic squares of squares problem</a>, The Mathematical Intelligencer, 27 (2005), 52-64.
+%H A403643 Christian Boyer, <a href="http://www.multimagie.com/English/SquaresOfSquaresSearch.htm">Latest research on the "3x3 magic square of squares" problem</a>.
+%H A403643 Lee Morgenstern, <a href="http://www.multimagie.com/English/Morgenstern14.htm">Euler's Formulas for 3x3 Magic Squares of 6 Squares</a>, December 2011.
+%H A403643 Edward Schmidt, <a href="/A403643/a403643.txt">Primitive 3 X 3 magic squares with exactly six square entries and two complete lines of squares through the center</a>.
+%F A403643 Let q = A403641(n) and C = q^2. For each pair (d, e) counted by A403642(n), take the two values t among d, e, d+e and e-d for which C-t and C+t are squares. Call them D and E, with D < E.
+%F A403643 Then a(n) is the number of distinct pairs (D, E) so obtained. The progressions are (C-D, C, C+D) and (C-E, C, C+E).
+%F A403643 A403642(n)/6 <= a(n) <= A403642(n), since each pair of progressions gives at most six magic squares up to rotation and reflection (see the linked note).
+%e A403643 For q = A403641(1) = 25, the middle column and one diagonal in the example in A403641 give (5^2, 25^2, 35^2) and (17^2, 25^2, 31^2). Thus a(1) = 1.
+%e A403643 For q = A403641(4) = 145, the two magic squares use different pairs of progressions. One progression, (119^2, 145^2, 167^2), occurs in both. The other has first term 5^2 in one and 127^2 in the other. Thus a(4) = 2.
+%e A403643 For q = A403641(5) = 185, both magic squares shown in A403642 give (119^2, 185^2, 233^2) and (49^2, 185^2, 257^2). Thus D = 20064 and E = 31824 in both cases. Here a(5) = 1, although A403642(5) = 2.
+%e A403643 For q = A403641(24) = 1105 = 5*13*17, there are A046080(1105) = 13 increasing progressions of three distinct positive squares with middle term 1105^2. Of the 78 pairs, just 6 give the 8 magic squares counted by A403642(24). Thus a(24) = 6.
+%o A403643 (Python)
+%o A403643 from itertools import combinations
+%o A403643 from math import gcd, isqrt
+%o A403643 def a403643(limit=6410):
+%o A403643     # Return terms for q < limit.
+%o A403643     # lines[q], for odd q, lists every D > 0 such that
+%o A403643     # q*q - D and q*q + D are both squares.
+%o A403643     lines = {}
+%o A403643     for x in range(2, isqrt(max(0, limit - 1)) + 1):
+%o A403643         for y in range(1, x):
+%o A403643             h = x*x + y*y
+%o A403643             if h >= limit:
+%o A403643                 break
+%o A403643             if (x+y) % 2 == 0 or gcd(x, y) != 1:
+%o A403643                 continue
+%o A403643             w = 4*x*y*(x*x - y*y)
+%o A403643             for k in range(1, (limit - 1) // h + 1, 2):
+%o A403643                 lines.setdefault(k*h, []).append(k*k*w)
+%o A403643     out = []
+%o A403643     for q in sorted(lines):
+%o A403643         C = q*q
+%o A403643         pairs = set()
+%o A403643         for D, E in combinations(sorted(lines[q]), 2):
+%o A403643             if gcd(C, D, E) != 1:
+%o A403643                 continue
+%o A403643             # The six ways to place the two progressions.
+%o A403643             for d, e in ((D, E), ((D+E) // 2, (E-D) // 2),
+%o A403643                          (D, E-D), (D, D+E), (E, E-D), (E, D+E)):
+%o A403643                 d, e = sorted((d, e))
+%o A403643                 if d == e or e == 2*d or d+e >= C:
+%o A403643                     continue
+%o A403643                 # The two progressions already give five squares.
+%o A403643                 rest = (z for t in (d, e, d+e, e-d) if t != D and t != E
+%o A403643                         for z in (C-t, C+t))
+%o A403643                 if sum(isqrt(z)**2 == z for z in rest) == 1:
+%o A403643                     pairs.add((D, E))
+%o A403643         if pairs:
+%o A403643             out.append(len(pairs))
+%o A403643     return out
+%Y A403643 Cf. A046080, A403641, A403642.
+%K A403643 nonn,new
+%O A403643 1,4
+%A A403643 _Edward Schmidt_, Dec 14 2026

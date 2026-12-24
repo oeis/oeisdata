@@ -1,0 +1,32 @@
+%I A402310 #6 Dec 23 2026 16:34:31
+%S A402310 5,19,23,151,1237,11941,761357,6756377,1105256599
+%N A402310 Primes p >= 5, p != 7, for which the iteration of K_7(u) = (u^3 - 57*u)/56 on GF(p) collapses every element into {-1, 0, 1}.
+%C A402310 Over Z, 56*(K(u) - 1) = (u + 1)*(u + 7)*(u - 8) and 56*(K(u) + 1) = (u - 1)*(u - 7)*(u + 8), so {-1, 0, 1} is invariant: 0 is fixed and {1, -1} is a 2-cycle.
+%C A402310 Since 3*56 + 1 = 169 = 13^2, the quartic factor of the 2-periodic points splits over Z: 56^4*(K(K(u)) - u) = u*(u^2 - 1)*(u^2 - 113)*(u^2 - 13*u + 56)*(u^2 + 13*u + 56), the quadratics having discriminant -55. Hence every term p satisfies Kronecker(113, p) <= 0 and Kronecker(-55, p) <= 0 (both equal -1 for all known terms p > 5). For p = 11, +-5 are fixed points outside {-1, 0, 1}; for p = 113 there is the 9-cycle 17 -> 22 -> 83 -> 69 -> 33 -> 27 -> 98 -> 68 -> 49 -> 17.
+%C A402310 No other terms below 1.15*10^9 (exhaustive search); a bounded-step orbit scan up to 2*10^9 found no further terms.
+%H A402310 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23420627">Unital Collapse Primes in Arithmetic Dynamics: Total Backward-Orbit Collapse for T(x) = (x^2 - 2)^2 mod p, Galois Stratification, and Fermat-Totient Asymptotics</a>, Zenodo preprint (2026).
+%H A402310 Igor M. Zhuk, <a href="https://doi.org/10.5281/zenodo.23856837">Total-Collapse Primes of Polynomial Maps over GF(p): Eighteen Families and Two Related Sequences</a>, Zenodo preprint (2026); <a href="https://github.com/Nondual-Observer/total-collapse-primes-oeis">GitHub verification suite</a>.
+%F A402310 p is in the sequence iff #{x in {0..p-1} : K_7^(p)(x) in {-1, 0, 1} (mod p)} = p, where K_7(x) = (x^3 - 57*x)/56 mod p and K_7^(k) denotes the k-th iterate of K_7.
+%e A402310 For p = 5: 56 == 1 (mod 5) and 57 == 2 (mod 5), so K_7(u) == u^3 - 2*u (mod 5), collapsing GF(5) onto {0, 1, 4} in 1 step; thus 5 is in the sequence.
+%e A402310 For p = 19: 57 == 0 (mod 19), so K_7(u) == 56^(-1)*u^3 == -u^3 (mod 19), collapsing GF(19) onto {0, 1, 18} within 2 steps; thus 19 is in the sequence.
+%o A402310 (Julia)
+%o A402310 using Primes
+%o A402310 function isok(p::Int)
+%o A402310     (!isprime(p) || p < 5 || p == 7) && return false
+%o A402310     (p > 5 && (powermod(113, p >> 1, p) != p - 1 || powermod(-55, p >> 1, p) != p - 1)) && return false
+%o A402310     inv56, st = invmod(56, p), zeros(UInt8, p)
+%o A402310     st[1] = st[2] = st[p] = 2
+%o A402310     f(c) = mod(mod(c * mod(c*c - 57, p), p) * inv56, p)
+%o A402310     for x in 2:(p >> 1)
+%o A402310         st[x + 1] == 2 && continue
+%o A402310         c = x; while st[c + 1] == 0; st[c + 1] = 1; c = f(c); end
+%o A402310         st[c + 1] == 1 && return false
+%o A402310         c = x; while st[c + 1] == 1; st[c + 1] = st[p - c + 1] = 2; c = f(c); end
+%o A402310     end
+%o A402310     return true
+%o A402310 end
+%o A402310 println(filter(isok, primes(5, 15000)))
+%Y A402310 Cf. A398745, A401173, A401667 (K_2), A402938 (K_1), A403335 (K_4), A403336 (K_6), A403391 (K_8), A403569 (K_5).
+%K A402310 nonn,hard,more,new
+%O A402310 1,1
+%A A402310 _Igor Zhuk_, Dec 15 2026

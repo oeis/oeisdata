@@ -1,0 +1,55 @@
+%I A403715 #6 Dec 23 2026 20:51:28
+%S A403715 1,1,2,4,4,8,14,28,40,40,66,132,184,368,600,912,912,1824,2256,4512,
+%T A403715 5936,8864,14112,28224,35552,35552,56256,67440,87552,175104,230400,
+%U A403715 460800,526464,752448,1175328,1586784,1586784,3173568,4948128,7037952,8477760,16955520,21362304,42724608,54931584,64013952
+%N A403715 Number of subsets of {1..n} such that no nonempty subset has a product that is a perfect square.
+%C A403715 The empty set is counted, so a(0) = 1. The numbers 1 and all squares can never belong to such a subset, because a single square is already a product that is a square.
+%C A403715 Write each number k as a 0-1 vector whose i-th entry says if the i-th prime divides k an odd number of times. The product of some numbers is a square if and only if the sum of their vectors over GF(2) is the zero vector. So a(n) is the number of subsets of {1..n} whose vectors are linearly independent over GF(2), that is, the number of independent sets of the binary matroid defined by these vectors.
+%C A403715 Every maximal subset of this kind has exactly A000720(n) elements, the number of primes <= n.
+%H A403715 Yinon Werner, <a href="/A403715/b403715.txt">Table of n, a(n) for n = 0..300</a>
+%F A403715 For n >= 1: a(n) = a(n-1) if n is a square; a(n) = 2*a(n-1) if n is a prime; otherwise a(n-1) < a(n) < 2*a(n-1).
+%F A403715 2^A000720(n) <= a(n) <= 2^(n - floor(sqrt(n))) = A089887(n).
+%F A403715 a(n) is divisible by 2^(A000720(n) - A000720(floor(n/2))).
+%e A403715 a(2) = 2: the subsets of {1,2} with no square product are {} and {2}. The subsets containing 1 are not counted, because 1 = 1^2.
+%e A403715 a(4) = 4: the numbers 1 and 4 are squares, so only 2 and 3 can be used. The subsets are {}, {2}, {3} and {2,3}.
+%e A403715 a(6) = 14: only 2, 3, 5 and 6 can be used, which gives 16 subsets. Two of them are not counted: {2,3,6} and {2,3,5,6}, because 2*3*6 = 36 = 6^2.
+%e A403715 a(7) = 28 = 2*a(6): 7 is a prime, so it can be added to every counted subset of {1..6}, or left out.
+%o A403715 (Python)
+%o A403715 def a(n):
+%o A403715     # Parity vector of k: bit i is 1 iff the i-th prime divides k an odd number of times.
+%o A403715     # A set of numbers has no nonempty sub-collection with square product
+%o A403715     # iff its parity vectors are linearly independent over GF(2).
+%o A403715     primes = [p for p in range(2, n + 1) if all(p % q for q in range(2, int(p**.5) + 1))]
+%o A403715     count = {}                                  # parity vector -> how many k <= n have it
+%o A403715     for k in range(2, n + 1):
+%o A403715         v, m = 0, k
+%o A403715         for i, p in enumerate(primes):
+%o A403715             e = 0
+%o A403715             while m % p == 0: m //= p; e += 1
+%o A403715             v |= (e & 1) << i
+%o A403715             if m == 1: break
+%o A403715         if v: count[v] = count.get(v, 0) + 1    # squares (v = 0) can never be used
+%o A403715     def add(basis, v):                          # basis: reduced echelon form (tuple of vectors)
+%o A403715         for b in basis:                         # returns the new basis, or None if v is in the span
+%o A403715             if v >> (b.bit_length() - 1) & 1: v ^= b
+%o A403715         if v == 0: return None
+%o A403715         h = v.bit_length() - 1
+%o A403715         return tuple(sorted([b ^ v if b >> h & 1 else b for b in basis] + [v], reverse=True))
+%o A403715     states = {(): 1}                            # span of the chosen vectors -> number of ways
+%o A403715     for v in sorted(count, reverse=True):       # numbers with the largest prime first
+%o A403715         h = v.bit_length() - 1
+%o A403715         merged = {}                             # primes above the top prime of v are finished:
+%o A403715         for basis, c in states.items():         # later vectors are 0 there, so forget them
+%o A403715             key = tuple(b for b in basis if b.bit_length() - 1 <= h)
+%o A403715             merged[key] = merged.get(key, 0) + c
+%o A403715         states = merged
+%o A403715         new = dict(states)
+%o A403715         for basis, c in states.items():         # choose one number with this vector, or none
+%o A403715             nb = add(basis, v)
+%o A403715             if nb is not None: new[nb] = new.get(nb, 0) + c * count[v]
+%o A403715         states = new
+%o A403715     return sum(states.values())
+%Y A403715 Cf. A000720, A089887, A307984, A307998, A370582, A370583.
+%K A403715 nonn,new
+%O A403715 0,3
+%A A403715 _Yinon Werner_, Dec 15 2026

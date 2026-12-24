@@ -1,0 +1,71 @@
+%I A403641 #8 Dec 23 2026 14:14:39
+%S A403641 25,65,85,145,185,221,265,289,305,325,365,425,481,485,565,629,685,697,
+%T A403641 725,845,901,965,1037,1105,1241,1325,1345,1417,1445,1465,1469,1525,
+%U A403641 1565,1625,1685,1769,1825,1885,1921,1937,2041,2125,2245,2285,2405,2425,2465
+%N A403641 Square roots of the central entries in primitive 3 X 3 magic squares of nine distinct positive integers with exactly six square entries and two complete lines of squares through the center.
+%C A403641 Here primitive means that the nine entries have greatest common divisor 1. A complete line of squares through the center is the middle row, the middle column or either diagonal, with all three entries squares.
+%C A403641 Each q is listed once, in increasing order, however many such magic squares have central entry q^2. The magic sum is 3*q^2.
+%C A403641 Every term is an odd composite number whose prime factors are congruent to 1 modulo 4 (A002144). See the linked note. The first three composite numbers in A004613 omitted here are 125, 169 and 205.
+%C A403641 A403642(n) counts the different magic squares with central entry a(n)^2, up to rotation and reflection. A403643(n) counts the different pairs of arithmetic progressions of squares on their two complete lines through the center.
+%C A403641 There are 1315 terms below 2^20. The magic square in A221669 has seven square entries, but a(12) = 425 because two other magic squares with the same central entry 425^2 satisfy the conditions here.
+%C A403641 In A400365, A401004, A401446, A401742, A402008, A402463 and A403224 the six squares given by each construction fill two lines through the center and one other place. All 42 terms of these sequences below 2^20 occur here.
+%C A403641 In A402765 the six squares fill only one line through the center, the middle column. A second complete line would need a seventh square. The term a(22) = A402765(1) = 965 comes from a different magic square, in which both the middle row and the middle column consist of squares.
+%H A403641 Edward Schmidt, <a href="/A403641/b403641.txt">Table of n, a(n) for n = 1..1315</a>
+%H A403641 Edward Schmidt, <a href="/A403643/a403643.txt">Primitive 3 X 3 magic squares with exactly six square entries and two complete lines of squares through the center</a>.
+%F A403641 Let C = q^2. The terms are the positive integers q, in increasing order, for which there are integers d and e with 0 < d < e, d+e < C, e != 2*d and gcd(C,d,e) = 1 such that the array
+%F A403641   [C+d,   C-d-e, C+e],
+%F A403641   [C-d+e, C,     C+d-e],
+%F A403641   [C-e,   C+d+e, C-d]
+%F A403641 has exactly six square entries, with C-t and C+t both squares for two values of t among d, e, d+e and e-d.
+%F A403641 Here gcd(C,d,e) is the greatest common divisor of the nine entries. The linked note shows why every such magic square occurs just once up to rotation and reflection.
+%e A403641 For q = 25, take d = 264 and e = 336. This gives
+%e A403641   [  889,  5^2, 31^2 ]
+%e A403641   [  697, 25^2,  553 ]
+%e A403641   [ 17^2, 35^2, 19^2 ]
+%e A403641 Every row, column and diagonal sums to 3*25^2 = 1875. All nine entries are positive and distinct, and exactly six of them are squares. The nine entries have greatest common divisor 1. The middle column and the diagonal from upper right to lower left consist of squares.
+%e A403641 Since every prime factor of a term is at least 5 and each term is composite, a(1) = 25.
+%e A403641 For q = 185, the two magic squares shown in A403642 give just one term here, a(5) = 185.
+%o A403641 (Python)
+%o A403641 from itertools import combinations
+%o A403641 from math import gcd, isqrt
+%o A403641 def a403641(limit=2500):
+%o A403641     # Return terms for q < limit.
+%o A403641     # lines[q], for odd q, lists every D > 0 such that
+%o A403641     # q*q - D and q*q + D are both squares.
+%o A403641     lines = {}
+%o A403641     for x in range(2, isqrt(max(0, limit - 1)) + 1):
+%o A403641         for y in range(1, x):
+%o A403641             h = x*x + y*y
+%o A403641             if h >= limit:
+%o A403641                 break
+%o A403641             if (x+y) % 2 == 0 or gcd(x, y) != 1:
+%o A403641                 continue
+%o A403641             w = 4*x*y*(x*x - y*y)
+%o A403641             for k in range(1, (limit - 1) // h + 1, 2):
+%o A403641                 lines.setdefault(k*h, []).append(k*k*w)
+%o A403641     out = []
+%o A403641     for q in sorted(lines):
+%o A403641         C = q*q
+%o A403641         grids = set()
+%o A403641         for D, E in combinations(sorted(lines[q]), 2):
+%o A403641             if gcd(C, D, E) != 1:
+%o A403641                 continue
+%o A403641             # The six ways to place the two progressions.
+%o A403641             for d, e in ((D, E), ((D+E) // 2, (E-D) // 2),
+%o A403641                          (D, E-D), (D, D+E), (E, E-D), (E, D+E)):
+%o A403641                 d, e = sorted((d, e))
+%o A403641                 if d == e or e == 2*d or d+e >= C:
+%o A403641                     continue
+%o A403641                 # The two progressions already give five squares.
+%o A403641                 rest = (z for t in (d, e, d+e, e-d) if t != D and t != E
+%o A403641                         for z in (C-t, C+t))
+%o A403641                 if sum(isqrt(z)**2 == z for z in rest) == 1:
+%o A403641                     grids.add((d, e))
+%o A403641         if grids:
+%o A403641             out.append(q)
+%o A403641     return out
+%Y A403641 Subsequence of A004613.
+%Y A403641 Cf. A002144, A221669, A400365, A401004, A401446, A401742, A402008, A402463, A402765, A403224, A403642, A403643.
+%K A403641 nonn,new
+%O A403641 1,1
+%A A403641 _Edward Schmidt_, Dec 14 2026
