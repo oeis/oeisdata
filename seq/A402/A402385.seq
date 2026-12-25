@@ -1,0 +1,46 @@
+%I A402385 #7 Dec 24 2026 17:38:27
+%S A402385 1,2,2,6,11,21,37,65,110,184,300,480,756,1173,1792,2707,4039,5958,
+%T A402385 8712,12613,18107,25781,36450,51150,71324,98821,136144,186497,254152,
+%U A402385 344575,465032,624709,835607,1113063,1476850,1952133,2571019
+%N A402385 Number of connected loop-graphical partitions of 2n.
+%C A402385 A connected loop-graphical partition is the degree sequence of a connected loop-graph.
+%C A402385 A loop-graph is an undirected graph with no multiple edges and at most one loop per vertex; a loop adds 2 to the degree.
+%C A402385 a(0) = 1 by convention (the empty partition), as in A320921 and A339656.
+%C A402385 A loop-graphical partition of 2n with k >= 2 parts has a connected realization if and only if n >= k-1 and it is not (2,2). This is also stated in the graph-tool documentation of realize_degree_sequence (self_loops=True, parallel_edges=False, connected=True). Necessity: a connected graph on k vertices has at least k-1 edges, and (2,2) is realized only by two vertices with a loop each.
+%C A402385 Sufficiency: take a realization with the fewest components and suppose there are two or more. If every component is one vertex with a loop, the partition is (2,...,2) with k >= 3 parts, realized by a k-cycle. Otherwise, since there are n >= k-1 edges, some component A has a loop or a cycle, and another component B can be chosen so that A or B has a non-loop edge. Each of these swaps keeps the degrees, makes no new loop or double edge, and joins A and B: a cycle edge xy of A and an edge uv of B become xu and yv; a loop zz of A and an edge uv of B become zu and zv; an edge xy of A and the loop ww of a one-vertex B become xw and yw. This contradicts the choice of the realization.
+%C A402385 For n >= 3 the partition (2n) is not loop-graphical and (2,2) is not a partition of 2n, so the loop-graphical partitions of 2n with no connected realization are those with k >= n+2 parts.
+%C A402385 Every partition of 2n with k >= n+2 parts is graphical (hence loop-graphical), with no loops needed: with parts d_1 >= ... >= d_k >= 1 and 1 <= j <= k, the first j parts sum to at most 2n-k+j <= j(j-1) + (k-j) <= j(j-1) + Sum_{i=j+1..k} min(j, d_i), the Erdos-Gallai inequality.
+%C A402385 The inequality 2n-k+j <= j(j-1) + (k-j) holds because 3j - j^2 <= 2 < 4 <= 2k-2n.
+%C A402385 Subtracting 1 from each part and deleting zeros gives a partition of r = 2n-k <= n-2; conversely, every partition of r <= n-2 has at most r < 2n-r parts, so padding it with zeros to length k = 2n-r and adding 1 to each part gives one partition of 2n into k >= n+2 parts. So there are Sum_{r=0..n-2} A000041(r) = A000070(n-2) of them, which gives the formula.
+%H A402385 Grant Cairns and Stacey Mendan, <a href="https://arxiv.org/abs/1303.2145v1">Degree Sequences for Graphs with Loops</a>, arXiv:1303.2145v1 [math.CO], 2013. See Theorem 1 of v1.
+%H A402385 Tiago de Paula Peixoto, <a href="https://graph-tool.skewed.de/static/docs/stable/autosummary/graph_tool.generation.realize_degree_sequence.html">graph_tool.generation.realize_degree_sequence</a>, graph-tool documentation.
+%F A402385 a(n) = A339656(n) - A000070(n-2) for n >= 3.
+%e A402385 The a(0) = 1 through a(4) = 11 connected loop-graphical partitions:
+%e A402385   ()   (2)    (3,1)     (3,3)       (4,3,1)
+%e A402385        (1,1)  (2,1,1)   (4,1,1)     (4,2,2)
+%e A402385                         (3,2,1)     (3,3,2)
+%e A402385                         (2,2,2)     (5,1,1,1)
+%e A402385                         (3,1,1,1)   (4,2,1,1)
+%e A402385                         (2,2,1,1)   (3,3,1,1)
+%e A402385                                     (3,2,2,1)
+%e A402385                                     (2,2,2,2)
+%e A402385                                     (4,1,1,1,1)
+%e A402385                                     (3,2,1,1,1)
+%e A402385                                     (2,2,2,1,1)
+%e A402385 For n = 2, (2,2) is not counted: its only realization is two vertices, each with a loop.
+%o A402385 (Python)
+%o A402385 def parts(m, top, max_len):  # partitions of m into at most max_len parts <= top
+%o A402385     if m == 0: yield []
+%o A402385     elif max_len > 0:
+%o A402385         for p in range(min(m, top), (m - 1) // max_len, -1):
+%o A402385             for rest in parts(m - p, p, max_len - 1): yield [p] + rest
+%o A402385 def loop_graphical(d):  # d nonincreasing, even sum; arXiv:1303.2145v1, Theorem 1
+%o A402385     return all(sum(d[:j]) <= j*(j+1) + sum(min(x, j) for x in d[j:])
+%o A402385                for j in range(1, len(d)+1))
+%o A402385 def a(n):  # connected: at most n+1 parts and not (2,2)
+%o A402385     return sum(1 for d in parts(2*n, 2*n, n + 1) if d != [2, 2] and loop_graphical(d))
+%o A402385 print([a(n) for n in range(20)])
+%Y A402385 Cf. A000041, A000070, A000569, A147878, A320921, A339655, A339656.
+%K A402385 nonn,new
+%O A402385 0,2
+%A A402385 _Franco Ceballos Rastello_, Dec 16 2026
