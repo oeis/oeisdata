@@ -1,0 +1,36 @@
+%I A402682 #22 Dec 25 2026 14:53:48
+%S A402682 0,0,0,0,0,2,28,260,1994,13662,86908,524702,3048432,17202006,94897438,
+%T A402682 514244742,2747110018,14506507532,75885657392,393915616476,
+%U A402682 2031815110106,10425120853120,53257940500788,271090679627318,1375739738967882,6964157013083776
+%N A402682 Number of positive integers m <= 5^n outside 1 + K_5 that create no 5-term arithmetic progression with m as first term and four terms in the tail {1+x: x >= 5^n, all base-5 digits of x in {0,1,2,3}}.
+%C A402682 Here K_5 denotes the base-5 Kempner set of nonnegative integers whose base-5 digits are in {0,1,2,3}, arising in connection with Erdős Problem #169 on reciprocal sums of arithmetic-progression-free sets. The determinized base-5 carry automaton has 21 reachable states, yielding the rational generating function and order-8 linear recurrence below. Tail compatibility does not mean that m can be added without head removals; for n=6..9, exact rational dual certificates prove that no subset of these candidates yields a positive net reciprocal-sum gain when the tail >= 1 + 5^n is held fixed.
+%C A402682 Here g_3(n) denotes the maximum of Sum_{k in S} 1/k over all 3-term arithmetic-progression-free subsets S of {1,...,n}; see A402683 and A402684.
+%H A402682 Khaled Aboeldahab, <a href="https://github.com/kdahab2000/erdos-169-686-certificates">Exact zero-float certificates for Erdos Problems #169 and #686</a>, GitHub repository, 2026.
+%H A402682 T. F. Bloom, <a href="https://www.erdosproblems.com/169">Erdős Problem #169</a>
+%H A402682 <a href="/index/Rec#order_08">Index entries for linear recurrences with constant coefficients</a>, signature (15,-80,167,-62,-93,-116,22,40).
+%F A402682 G.f.: 2*x^6*(1 - x) / ((1 - 4*x)*(1 - 5*x)*(1 - 6*x + 6*x^2 + 7*x^3 + 5*x^4 - 2*x^5 - 2*x^6)).
+%F A402682 a(n) = 15*a(n-1) - 80*a(n-2) + 167*a(n-3) - 62*a(n-4) - 93*a(n-5) - 116*a(n-6) + 22*a(n-7) + 40*a(n-8) for n >= 9.
+%e A402682 For n=6, the two values of m are 3380 and 8340.
+%o A402682 (Python)
+%o A402682 from functools import cache
+%o A402682 def tr(c, g):
+%o A402682     for d in range(5):
+%o A402682         u = tuple(x+g+j*d for j, x in enumerate(c, 1))
+%o A402682         if all(v%5 < 4 for v in u):
+%o A402682             yield tuple(v//5 for v in u), sum(1<<j for j, v in enumerate(u) if v%5)
+%o A402682 @cache
+%o A402682 def ok(S):
+%o A402682     seen = {(c, 0) for c in S}
+%o A402682     while new := {(c2, m|b) for c, m in seen for c2, b in tr(c, 0)} - seen:
+%o A402682         seen |= new
+%o A402682     return ((0, 0, 0, 0), 15) not in seen
+%o A402682 @cache
+%o A402682 def f(r, S, o=False):
+%o A402682     return int(o and ok(S)) if r == 0 else sum(
+%o A402682         f(r-1, frozenset(c2 for c in S for c2, _ in tr(c, g)), o or g == 4) for g in range(5))
+%o A402682 def a(n): return f(n, frozenset({(0, 0, 0, 0)}))
+%o A402682 print([a(n) for n in range(1, 27)])
+%Y A402682 Cf. A402683, A402684 (numerators and denominators of g_3(n), the maximum reciprocal sum of a 3-term arithmetic-progression-free subset of {1..n}).
+%K A402682 nonn,easy,new
+%O A402682 1,6
+%A A402682 _Khaled Aboeldahab_, Nov 24 2026
