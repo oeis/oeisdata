@@ -1,0 +1,27 @@
+%I A404117 #6 Dec 27 2026 12:08:10
+%S A404117 1,3,6,10,10,21,16,36,24,55,45,78,58,69,120,136,104,171,136,153,162,
+%T A404117 253,121,300,208,243,268,406,202,465,320,357,352,445,480,666,458,531,
+%U A404117 361,820,337,903,708,745,666,1081,828,1176,808,924,1032,1378,650,1175,785
+%N A404117 Sum of the positive integers less than n that are infinitarily relatively prime to n.
+%C A404117 The number of these integers is A064380(n).
+%C A404117 Two positive integers are infinitarily relatively prime if their greatest common infinitary divisor is 1 (cf. A400137).
+%C A404117 Unlike A023896(n) = n*phi(n)/2 for n > 1, a(n) is generally not equal to n*A064380(n)/2, e.g., a(6) = 10, while 6*A064380(6)/2 = 9. However, a(n) = n*A064380(n)/2 if n is a prime power, and also for some other n (e.g., n = 26, 98, 122, 172).
+%H A404117 Amiram Eldar, <a href="/A404117/b404117.txt">Table of n, a(n) for n = 2..10000</a>
+%F A404117 a(n) = Sum_{t_1>=0} Sum_{t_2>=0}... Sum_{t_m >= 0} (-1)^(t_1 + ... + t_m) * Q * floor(n/Q)*(floor(n/Q)+1)/2, where Q = q_1^t_1 * ... * q_m^t_m, q_i are distinct terms of A050376 such that n = q_1 * ... * q_m, and m = A064547(n) (cf. the corresponding formula in A064380).
+%e A404117 a(6) = 10 since the positive integers less than 6 that are infinitarily relatively prime to 6 are 1, 4 and 5, and 1 + 4 + 5 = 10. Note that 4 is included although gcd(4, 6) = 2, since the only infinitary divisors of 4 are 1 and 4, while those of 6 are 1, 2, 3, and 6.
+%t A404117 (* Based on the definition: *)
+%t A404117 infCoprimeQ[n1_, n2_] := Module[{g = GCD[n1, n2]}, If[g == 1, True, AllTrue[FactorInteger[g][[;; , 1]], BitAnd @@ IntegerExponent[{n1, n2}, #] == 0 &]]];
+%t A404117 a[n_] := Sum[j * Boole[infCoprimeQ[j, n]], {j, 1, n-1}]; Array[a, 55, 2]
+%t A404117 (* Alternative: based on the formula *)
+%t A404117 s[m_, f_] := If[f == {}, m*(m+1)/2, With[{p = f[[1, 1]], e = f[[1, 2]], r = Rest[f]}, Sum[With[{c = Boole[BitAnd[k, e] == 0] - Boole[BitAnd[k-1, e] == 0]}, If[c == 0, 0, c*p^k*s[Quotient[m, p^k], r]]], {k, 0, IntegerLength[m, p] - 1}]]]; a[1] = 0; a[n_] := s[n - 1, FactorInteger[n]]; Array[a, 55, 2]
+%o A404117 (PARI) isinfcoprime(n1, n2) = {my(g = gcd(n1, n2), p, e1, e2); if(g == 1, return(1)); p = factor(g)[, 1]; for(i=1, #p, e1 = valuation(n1, p[i]); e2 = valuation(n2, p[i]); if(bitand(e1, e2) > 0, return(0))); 1; }
+%o A404117 a(n) = sum(j = 1, n-1, j * isinfcoprime(j, n)); \\ based on the definition
+%o A404117 (PARI) s(m, f, i=1) = {if(i > #f~, return(m*(m+1)/2)); my(p = f[i, 1], e = f[i, 2]); sum(k = 0, logint(m, p), my(c = !bitand(k, e) - !bitand(k-1, e)); if(c, c*p^k*s(m\p^k, f, i+1), 0));}
+%o A404117 a(n) = s(n-1, factor(n)); \\ based on the formula
+%Y A404117 Row sums of A064379.
+%Y A404117 Cf. A050376, A064380, A064547, A077609, A400137.
+%Y A404117 An infinitary analog of A023896.
+%Y A404117 Cf. A200723 (bi-unitary analog), A333576 (unitary analog).
+%K A404117 nonn,easy,new
+%O A404117 2,2
+%A A404117 _Amiram Eldar_, Dec 26 2026

@@ -1,4 +1,4 @@
-%I A400090 #15 Dec 01 2026 20:47:27
+%I A400090 #26 Dec 27 2026 12:21:49
 %S A400090 44040,44760,45480,45960,46680,47640,48120,49080,50280,50520,51720,
 %T A400090 51960,52680,53160,53880,54840,55320,55560,56040,57480,58440,58920,
 %U A400090 59880,60360,61080,62520,62760,64920,65640,66840,67560,68280,68520,69240,70440,71160,71880,72120,72840
@@ -6,11 +6,15 @@
 %C A400090 Intersection of A023197 (numbers k with sigma(k) >= 3*k) and A237287 (numbers that are not practical).
 %C A400090 By Stewart's theorem (1954), an integer k > 1 with prime factorization p_1^e_1 * ... * p_r^e_r (p_1 < p_2 < ... < p_r) is practical if and only if p_1 = 2 and p_i <= 1 + sigma(p_1^e_1 * ... * p_{i-1}^e_{i-1}) for all 2 <= i <= r.
 %C A400090 Since every practical number k represents all integers in [1, sigma(k)] as sums of distinct divisors, taking complements shows that a number k with sigma(k) >= 3*k fails to represent all integers in [1, 2*k] as sums of distinct proper divisors if and only if k is not practical.
-%C A400090 If M is any practical number with sigma(M) >= 3*M (e.g., M = 120, 180, 240, ...) and m > 1 is any integer whose least prime factor exceeds 1 + sigma(M), then M*m is in this sequence. In particular, this sequence has positive lower asymptotic density (at least (1/120) * prod_{p <= 361} (1 - 1/p)).
+%C A400090 If M is any practical number with sigma(M) >= 3*M (e.g., M = 120, 180, 240, ...) and m > 1 is any integer whose least prime factor exceeds 1 + sigma(M), then M*m is in this sequence. In particular, this sequence has positive lower asymptotic density (at least (1/120) * Product_{p <= 361} (1 - 1/p)).
 %C A400090 All terms a(n) for 1 <= n <= 73 are of the form 120 * p, where p = prime(n + 72) is a prime in [367, 829]. The smallest term not of the form 120 * p is a(74) = 100260 = 180 * 557 = A335030(25).
 %C A400090 Since every weird number (A006037) is non-semiperfect and hence not practical, all weird numbers k with sigma(k) >= 3*k belong to this sequence.
 %C A400090 This sequence also contains infinitely many odd terms, namely all odd integers k with sigma(k) >= 3*k, the smallest of which is 1018976683725 = 3^3 * 5^2 * 7^2 * 11 * 13 * 17 * 19 * 23 * 29.
+%H A400090 Amiram Eldar, <a href="/A400090/b400090.txt">Table of n, a(n) for n = 1..10000</a>
 %e A400090 a(1) = 44040 = 2^3 * 3 * 5 * 367: sigma(44040) = 132480 >= 3 * 44040 = 132120, so 44040 is in A023197. The sum of all proper divisors of 44040 less than 367 is sigma(120) = 360; since 367 > 360 + 1, 361 cannot be written as a sum of distinct proper divisors of 44040.
+%t A400090 f[p_, e_] := (p^(e + 1) - 1)/(p - 1);
+%t A400090 pracQ[fct_] := Position[fct[[;; , 1]]/(1 + FoldList[Times, 1, f @@@ Most[fct]]), _?(# > 1 &)] == {};
+%t A400090 q[k_] := Module[{fct = FactorInteger[k]}, Times @@ f @@@ fct >= 3*k && !pracQ[fct]]; Select[Range[2, 73000], q] (* _Amiram Eldar_, Dec 25 2026 *)
 %o A400090 (Python)
 %o A400090 from itertools import count, islice
 %o A400090 from sympy import factorint
@@ -26,7 +30,9 @@
 %o A400090 def agen():
 %o A400090     return (n for n in count(1) if isok(n))
 %o A400090 print(list(islice(agen(), 39)))
-%Y A400090 Cf. A005153, A005820, A005835, A006037, A023197, A068403, A083207, A237287, A335030.
-%K A400090 nonn,less
+%o A400090 (PARI) isprac(f) = if(#f~ == 0, 1, f[1, 1] > 2, 0, my(prod = 1); for(i = 2, #f~, prod *= (f[i-1,1]^(f[i-1,2]+1)-1)/(f[i-1,1]-1); if(f[i, 1] > prod+1, return(0))); 1);
+%o A400090 isok(k) = my(f = factor(k)); sigma(f) >= 3*k && !isprac(f); \\ _Amiram Eldar_, Dec 25 2026
+%Y A400090 Cf. A000203 (sigma), A005153, A005820, A005835, A006037, A023197, A068403, A083207, A237287, A335030.
+%K A400090 nonn,less,changed
 %O A400090 1,1
 %A A400090 _Guido Avagliano_, Nov 24 2026
