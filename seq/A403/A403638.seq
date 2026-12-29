@@ -1,0 +1,53 @@
+%I A403638 #16 Dec 28 2026 12:59:26
+%S A403638 1,1,1,1,1,2,6,432,126992448,3148226527831715354112,
+%T A403638 413982379742956772717065492893421189231813682494636032
+%N A403638 Number of Eulerian trails in the directed graph of the level-n Heighway dragon curve, each of its 2^n unit segments oriented in the direction in which it is drawn.
+%C A403638 D_n is the path of 2^n unit steps whose k-th turn (k >= 0) is A014577(k), 1 = left. Each vertex is visited at most twice, so every in- and out-degree is at most 2.
+%C A403638 a(n) is also the number of ways to retrace D_n in one stroke from its start, using each segment once and turning at every vertex. Proof: checkerboard-color the unit squares. A path that turns at every vertex keeps one color on its left. The first segment is forced (the start has degree 1), so the path keeps the dragon's left color and follows every segment in the dragon's direction. Conversely, the arcs at a double point alternate in, out, in, out around it, so every directed trail turns there.
+%C A403638 a(n) is also the number of noncrossing Eulerian trails of the undirected graph that begin at the start of D_n, because D_n only touches itself at corners, and a trail that goes straight through a double point on both passes would cross itself there.
+%C A403638 Adding an arc from the end to the start makes every out-degree 1 or 2. Then Product_{v} (outdeg(v) - 1)! = 1, and a(n) is the number of spanning arborescences rooted at the start, which is a directed Laplacian determinant.
+%C A403638 There are as many double points as enclosed squares: A003230(n-4) for n >= 4. Tait-graph formula (used by the program and the b-file): the vertices are the enclosed squares of the color on the curve's left, plus one "outside" vertex. Each double point joins the two squares of that color that meet there (a non-enclosed square counts as "outside"). a(n) is the number of spanning trees.
+%C A403638 a(n) divides a(n+1) for 0 <= n <= 12.
+%H A403638 Pietro Tiaraju Giavarina dos Santos, <a href="/A403638/b403638.txt">Table of n, a(n) for n = 0..13</a>
+%H A403638 Wikipedia, <a href="https://en.wikipedia.org/wiki/BEST_theorem">BEST theorem</a>.
+%H A403638 Wikipedia, <a href="https://en.wikipedia.org/wiki/Dragon_curve">Dragon curve</a>.
+%e A403638 a(5) = 2. [Start at (0,0), first step east, L = left turn.] D_5 has 32 segments, numbered 0..31 in drawing order, 4 enclosed squares and 4 double points. The two trails are:
+%e A403638 (a) the dragon itself, segments 0, 1, ..., 31, turn word LLRLLRRLLLRRLRRLLLRLLRRRLLRRLRR (A014577);
+%e A403638 (b) segments 0-13, 22-24, 21, 14-20, 25-31, turn word LLRLLRRLLLRRLLRRRLRLLLRLRLRRLRR.
+%e A403638 Trail (b) reaches the double point (-3,-1) after segment 13, as the dragon does, but leaves the loop 14-21 for later. It takes 22-24 to (-3,-2), then segment 21 to (-3,-1), runs 14-20 to (-3,-2) and finishes with 25-31. Every segment keeps its direction.
+%o A403638 (Python)
+%o A403638 from sympy import Matrix
+%o A403638 def a(n):  # Tait-graph count: spanning trees of the "black squares + outside" graph
+%o A403638     pts, x, y, d = [(0, 0)], 0, 0, 0
+%o A403638     for k in range(1, 2**n + 1):
+%o A403638         x, y = x + (1, 0, -1, 0)[d], y + (0, 1, 0, -1)[d]
+%o A403638         pts.append((x, y))
+%o A403638         j = k
+%o A403638         while j % 2 == 0: j //= 2
+%o A403638         d = (d + (1 if j % 4 == 1 else -1)) % 4
+%o A403638     seg = {frozenset(e) for e in zip(pts, pts[1:])}
+%o A403638     visits = {}
+%o A403638     for p in pts: visits[p] = visits.get(p, 0) + 1
+%o A403638     def face(x, y):  # unit square with lower-left corner (x,y), x+y even
+%o A403638         c = [(x, y), (x+1, y), (x+1, y+1), (x, y+1)]
+%o A403638         return (x, y) if all(frozenset((c[i], c[i-1])) in seg for i in range(4)) else 'out'
+%o A403638     edges = []
+%o A403638     for (x, y), v in visits.items():
+%o A403638         if v == 2:  # double point: the two even squares at its corners
+%o A403638             sq = [q for q in ((x-1, y-1), (x, y-1), (x-1, y), (x, y)) if sum(q) % 2 == 0]
+%o A403638             f, g = face(*sq[0]), face(*sq[1])
+%o A403638             if f != g: edges.append((f, g))
+%o A403638     nodes = sorted({u for e in edges for u in e} - {'out'})
+%o A403638     i = {u: k for k, u in enumerate(nodes)}
+%o A403638     L = Matrix.zeros(len(nodes), len(nodes))
+%o A403638     for f, g in edges:
+%o A403638         for u, w in ((f, g), (g, f)):
+%o A403638             if u != 'out':
+%o A403638                 L[i[u], i[u]] += 1
+%o A403638                 if w != 'out': L[i[u], i[w]] -= 1
+%o A403638     return L.det(method='bareiss') if nodes else 1
+%o A403638 print([a(n) for n in range(11)])
+%Y A403638 Cf. A003230, A014577, A343949.
+%K A403638 nonn,new
+%O A403638 0,6
+%A A403638 _Pietro Tiaraju Giavarina dos Santos_, Dec 13 2026
