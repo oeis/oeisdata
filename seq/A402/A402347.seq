@@ -1,0 +1,55 @@
+%I A402347 #13 Dec 29 2026 23:47:22
+%S A402347 0,137,2053,8737,1049297,18598609,115548637,17870092549,1031522101121,
+%T A402347 7969636944389,589977476476321,4471533702369421,696944000155135781
+%N A402347 Largest norm of a Gaussian prime reachable from 0 by steps of length at most sqrt(A354776(n)), stepping only on Gaussian primes.
+%C A402347 a(1) = 0 by convention. For n >= 2 the step limit is at least sqrt(2), so 1+i is reachable.
+%C A402347 The norm of x+y*i is x^2+y^2. Thus sqrt(a(n)) is the greatest distance from the origin attainable with the given step limit.
+%C A402347 Only even sums of two squares (A354776) can occur as squared step limits at which new primes become reachable.
+%C A402347 According to a 2026 preprint (see the OpenAI link), there is no infinite walk with bounded steps on Gaussian primes, which would imply that every term is finite.
+%H A402347 Ellen Gethner, Stan Wagon and Brian Wick, <a href="https://doi.org/10.2307/2589708">A stroll through the Gaussian primes</a>, Amer. Math. Monthly 105 (1998), 327-337.
+%H A402347 OpenAI, <a href="https://github.com/openai/math/tree/main/preprints/Bounded-Step-Walks-on-Gaussian-Primes-September-26-2026">Bounded-Step Walks on Gaussian Primes</a>, 2026.
+%H A402347 John Tinsman, <a href="https://www.preprints.org/manuscript/202612.0779">Exact Gaussian Moat Points to K = 40 with Verifiable Certificates Using Adaptive Corridors</a>, preprint, 2026.
+%H A402347 Nobuyuki Tsuchimura, <a href="https://doi.org/10.1093/ietfec/e88-a.5.1267">Computational results for Gaussian moat problem</a>, IEICE Trans. Fundamentals E88-A (2005), 1267-1273. See also the <a href="https://www.keisu.t.u-tokyo.ac.jp/data/2004/METR04-13.pdf">2004 technical report</a>.
+%H A402347 Wikipedia, <a href="https://en.wikipedia.org/wiki/Gaussian_moat">Gaussian moat</a>.
+%e A402347 For n = 2 a walk with steps of length at most sqrt(2) is 0, 1+i, 2+i, 3, 4+i, 5+2*i, 6+i, 7+2*i, 8+3*i, 9+4*i, 10+3*i, 11+4*i. No prime farther from 0 is reachable, so a(2) = 11^2 + 4^2 = 137.
+%e A402347 For n = 13 the step limit is sqrt(40). The farthest reachable prime in the first octant is 825296609 + 125815370*i, so a(13) = 825296609^2 + 125815370^2 = 696944000155135781.
+%t A402347 farthest[k_] := Module[{r = Floor[Sqrt[k]], steps, seen = {0}, front = {0}},
+%t A402347   steps = Select[Flatten[Outer[Plus, Range[-r, r], I Range[-r, r]]],
+%t A402347     0 < # Conjugate[#] <= k &];
+%t A402347   While[front =!= {},
+%t A402347     front = Select[Complement[Flatten[Outer[Plus, front, steps]], seen],
+%t A402347       PrimeQ[#, GaussianIntegers -> True] &];
+%t A402347     seen = Union[seen, front]];
+%t A402347   Max[Abs[seen]^2]]
+%t A402347 farthest /@ Select[Range[0, 8, 2], SquaresR[2, #] > 0 &]
+%o A402347 (Python)
+%o A402347 from itertools import count, islice
+%o A402347 from math import isqrt
+%o A402347 from sympy import factorint, isprime
+%o A402347 def A354776_gen():
+%o A402347     for m in count():
+%o A402347         if all(p % 4 != 3 or e % 2 == 0 for p, e in factorint(m).items()):
+%o A402347             yield 2*m
+%o A402347 def farthest(k):
+%o A402347     r = isqrt(k)
+%o A402347     steps = [(u, v) for u in range(-r, r+1) for v in range(-r, r+1)
+%o A402347              if 0 < u*u+v*v <= k]
+%o A402347     seen = {(0, 0)}
+%o A402347     stack, best = [(0, 0)], 0
+%o A402347     while stack:
+%o A402347         x, y = stack.pop()
+%o A402347         for u, v in steps:
+%o A402347             a, b = x+u, y+v
+%o A402347             if not 0 <= b <= a or (a, b) in seen:
+%o A402347                 continue
+%o A402347             seen.add((a, b))
+%o A402347             norm = a*a+b*b
+%o A402347             if (b and isprime(norm)) or (b == 0 and a % 4 == 3 and isprime(a)):
+%o A402347                 stack.append((a, b))
+%o A402347                 best = max(best, norm)
+%o A402347     return best
+%o A402347 print([farthest(k) for k in islice(A354776_gen(), 5)])
+%Y A402347 Cf. A001481, A055025, A354776, A401602.
+%K A402347 nonn,hard,more,new
+%O A402347 1,2
+%A A402347 _Jwalin Bhatt_, Dec 24 2026

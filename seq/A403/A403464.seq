@@ -1,0 +1,30 @@
+%I A403464 #12 Dec 29 2026 15:55:00
+%S A403464 1,1,2,2,2,2,2,1,2,4,3,2,2,2,3,3,2,2,4,1,2,6,4,2,2,2,4,3,3,2,3,1,2,5,
+%T A403464 3,2,2,2,3,6,2,2,6,1,2,8,5,2,2,2,5,3,3,2,3,1,2,5,4,2,2,2,4,4,2,2,4,1,
+%U A403464 2,7,4,2,2,2,4,3,3,2,6,1,2,5,3,2,2,2,3,8,2,2,8,1,2,10,6,2,2,2,6,3
+%N A403464 Number of indecomposable summands of the filled-triangle permutation of consecutive Gosper-Lafitte columns.
+%C A403464 Considering the filled-empty word V(n)=(v_0,...,v_{p-1}) in column n of the rep-4 tile with holes described in A000360, read from the narrow top downward as in A401481; its length is p=A002487(n+1). Let q be the length of V(n+1).
+%C A403464 Under geometric refinement, the parent columns A=V(n) and B=V(n+1) engender a child column A*B which is obtained by reading all the parental bits in increasing time order, using the following assigned times: 0,q,2*q,...,(p-1)*q to the positions of V(n), and times q*p,p,2*p,...,(q-1)*p to the positions of V(n+1).
+%C A403464 Number the filled congruent triangles as represented by 1 in V(n) from top to bottom, then continue through the 1s of V(n+1). Reading their labels in increasing time order gives a permutation pi_n. Then a(n) is the number of k for which the first k entries of pi_n are from the set {1,...,k}.
+%C A403464 The permutation stems from the weave of parent columns into a child column, with integer times, as found in the Gosper-Lafitte triangle. For the underlying enumeration of positive rationals, see A002487.
+%e A403464 At n=5, we have parent columns A=10, B=101, and A*B=10011. After numbering the 1s, and reordering according to times (0,6,4), as instructed above, we have pi_5 = (1,3,2). Only the prefixes (1) and (1,3,2) qualify: the prefix (1,3) lacks 2. The direct-sum decomposition of pi_5 has factors (1), (2,1), and thus a(5)=2.
+%e A403464 At n=9, the parents are A=110, B=00011, and A*B=(10)^4. The congruent filled triangles occupy in parental order (times of weaving: 0,5,9,12) child positions (1,3,5,7). Thus pi_9 = (1,2,3,4); all four prefixes qualify, so a(9)=4.
+%e A403464 At n=27, the parents are A=101, B=0011001. The engendered column A*B holds word (10)^5. Child positions are (1,7,3,5,9), which gives pi_27 = (1,3,4,2,5). Hence we have three cuts: {1}, {1,3,4,2}, {1,3,4,2,5}. Thus a(27)=3.
+%o A403464 (PARI)
+%o A403464 xor(w,e) = apply(b -> bitxor(b,e), w);
+%o A403464 places(p,q) = { my(N = p+q);
+%o A403464        concat(vector(p, i, 1+((i-1)*N)\p),
+%o A403464        concat([N], vector(q-1, j, 1+(j*N-1)\q))) };
+%o A403464 star(A,B) = vecextract(concat(A,B), vecsort(places(#A,#B), , 1));
+%o A403464 branch(A,B,b) = { my(C = star(A,B)); if(b, [C, xor(B,A[1])], [xor(A,bitxor(A[1],B[1])), C]) };
+%o A403464 pair(n) = { if(n == 0, [[1],[0]], call((A,B)->branch(A,B,(n+1)%2), pair((n-1)\2))) };
+%o A403464 ip(n) = { my(P = pair(n), A = P[1], B = P[2], U = concat(A,B), R = places(#A,#B)); vecsort([R[j] | j <- [1..#U], U[j]], , 1) };
+%o A403464 S(n) = { my(P = ip(n), maximum = 0, count = 0);
+%o A403464        for(k = 1, #P, maximum = max(maximum, P[k]);
+%o A403464        if(maximum == k, count++));
+%o A403464        count };
+%o A403464 vector(100, n, S(n-1))
+%Y A403464 Cf. A000360, A002487, and A401481 for the tile, column lengths, and binary column words used here.
+%K A403464 nonn,new
+%O A403464 0,3
+%A A403464 _M. Jeremie Lafitte (Levitas)_, Dec 09 2026

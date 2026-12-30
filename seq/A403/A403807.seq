@@ -1,0 +1,25 @@
+%I A403807 #11 Dec 29 2026 20:40:47
+%S A403807 1,4,4,7,10,13,20,25,34,44,56,43,84,96,118,129,165,145,220,221,283,
+%T A403807 304,364,271,455,476,556,575,680,419,816,833,964,996,1140,895,1330,
+%U A403807 1360,1534,1531,1771,1427,2024,2047,2293,2336,2600,2131,2925,2964,3268,3303,3654
+%N A403807 Number of distinct Laplacian eigenvalues of the 3-dimensional torus grid graph C_n X C_n X C_n.
+%C A403807 The Laplacian eigenvalues of C_n X C_n X C_n are 6 - 2*cos(2*Pi*i/n) - 2*cos(2*Pi*j/n) - 2*cos(2*Pi*k/n), 0 <= i,j,k <= n-1, so a(n) is the number of distinct values of cos(2*Pi*i/n) + cos(2*Pi*j/n) + cos(2*Pi*k/n) with 0 <= i <= j <= k <= floor(n/2). For n = 1 and n = 2 the same eigenvalue formula is used (C_2 is the 2-cycle with a doubled edge).
+%C A403807 Terms were computed with exact arithmetic: x^i + x^(n-i) is reduced modulo the cyclotomic polynomial Phi_n(x), so equal values are detected exactly.
+%C A403807 Proof of the formula for odd primes p: put k = (p-1)/2 and c_i = cos(2*Pi*i/p). The numbers c_1, ..., c_k are linearly independent over the rationals, and the only rational relation among 1, c_1, ..., c_k is 1 + 2*(c_1 + ... + c_k) = 0, whose coefficients add up to p. Two sums of three values from {1, c_1, ..., c_k} have coefficient vectors that differ by a multiple t of this relation; both coefficient sums equal 3, so t*p = 0 and t = 0. Hence the multisets agree, and a(p) is the number of 3-element multisets from k+1 values, binomial(k+3,3).
+%C A403807 The prime formula does not extend to all odd n: a(9) = 34 while binomial(7,3) = 35.
+%H A403807 Sean A. Irvine, <a href="/A403807/b403807.txt">Table of n, a(n) for n = 1..500</a> (terms 1..120 from Scott M. Foltz)
+%F A403807 a(p) = binomial((p+5)/2, 3) = A000292((p+1)/2) for odd primes p.
+%e A403807 For n = 3 the values cos(2*Pi*i/3), i = 0..1, are 1 and -1/2; the sums of three are 3, 3/2, 0, -3/2, so a(3) = 4.
+%t A403807 a[n_] := Module[{c = Table[Cos[N[2 Pi i/n, 60]], {i, 0, Floor[n/2]}]}, Length[Union[Round[10^30 Flatten[Table[c[[i]] + c[[j]] + c[[k]], {i, Length[c]}, {j, i, Length[c]}, {k, j, Length[c]}]]]]]]; Array[a, 53]
+%o A403807 (PARI) a(n) = my(P=polcyclo(n,x), c=vector(n\2+1, i, lift(Mod(x^((i-1)%n)+x^((1-i)%n), P))), S=List()); for(i=1, #c, for(j=i, #c, for(k=j, #c, listput(S, c[i]+c[j]+c[k])))); #Set(S)
+%o A403807 (Python)
+%o A403807 from sympy import cyclotomic_poly, Poly, symbols
+%o A403807 def a(n):
+%o A403807     x = symbols('x'); P = Poly(cyclotomic_poly(n, x), x)
+%o A403807     c = [Poly(x**(i % n) + x**(-i % n), x).rem(P) for i in range(n//2 + 1)]
+%o A403807     m = len(c)
+%o A403807     return len({tuple((c[i] + c[j] + c[k]).all_coeffs()) for i in range(m) for j in range(i, m) for k in range(j, m)})
+%Y A403807 Cf. A000292, A395911, A399677.
+%K A403807 nonn,new
+%O A403807 1,2
+%A A403807 _Scott M. Foltz_, Dec 18 2026
