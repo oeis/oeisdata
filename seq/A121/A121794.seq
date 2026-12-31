@@ -1,15 +1,40 @@
-%I A121794 #13 Dec 26 2022 08:38:00
+%I A121794 #25 Dec 30 2026 22:44:05
 %S A121794 0,1,4,2,10,10,10,10,52,94,230,606,982,2194,4388,8776,17552,86840,
 %T A121794 277152,744616,2597840,7412896,20021472,17423632,40042944,74890208,
 %U A121794 459732608,149780416,1069245632,1069245632,1069245632,1069245632
-%N A121794 This sequence needs a meaningful name.
-%H A121794 Andrzej Kozlowski, <a href="http://forums.wolfram.com/mathgroup/archive/2006/Aug/msg00440.html">Re: too many special linear matrices</a>, Mathematica forum, 17 August 2006.
+%N A121794 Upper-right entry of M(n)*M(n-1)*...*M(2) (the identity for n = 1), where M(n) is the (n mod 24)-th, counting from 0, of the 24 matrices over {0, 1, 2} with determinant 1 (mod 3) in row-wise lexicographic order.
+%C A121794 From _Meghanto Majumder_, Dec 21 2026: (Start)
+%C A121794 The product over one cycle is P = M(25)*...*M(2) = [[30662144, 40042944], [57345792, 74890208]], with trace 105552352 and determinant 2^22, which gives the linear recurrence below.
+%C A121794 P == -I (mod 3), since any product of all 24 elements of SL_2(F_3) lies in its commutator subgroup Q_8 and this order lands on the central element. For p = 5 (A121796) the cycle product mod 5 is not scalar.
+%C A121794 The runs a(24*k + 5..8) and doublings a(24*k + 14..17) occur because M(6..8) and M(15..17) have top rows [1, 0] and [2, 0]. (End)
+%H A121794 Meghanto Majumder, <a href="/A121794/b121794.txt">Table of n, a(n) for n = 1..960</a>
+%H A121794 Andrzej Kozlowski, <a href="https://forums.wolfram.com/mathgroup/archive/2006/Aug/msg00440.html">Re: too many special linear matrices</a>, Mathematica forum, Aug 17 2006.
+%F A121794 From _Meghanto Majumder_, Dec 21 2026: (Start)
+%F A121794 a(n + 48) = 105552352*a(n + 24) - 2^22*a(n) for n >= 1.
+%F A121794 a(24*k + r) = a(24 + r)*U(k) - 2^22*a(r)*U(k - 1) for k >= 1 and 1 <= r <= 24, where U(0) = 0, U(1) = 1, U(k) = 105552352*U(k - 1) - 2^22*U(k - 2).
+%F A121794 a(n + 24) == -a(n) (mod 3).
+%F A121794 A007814(a(n + 24)) = A007814(a(n)) + 5 for n >= 2, so a(2) = 1 is the only odd term.
+%F A121794 Limit_{n->oo} a(n)^(1/n) = r^(1/24) = 2.1592909428841219147..., where r is the larger root of x^2 - 105552352*x + 2^22. (End)
+%e A121794 M(2) = [[0, 1], [2, 2]], M(3) = [[0, 2], [1, 0]], M(4) = [[0, 2], [1, 1]], giving M(3)*M(2) = [[4, 4], [0, 1]] and M(4)*M(3)*M(2) = [[0, 2], [4, 5]], so a(1..4) = 0, 1, 4, 2.
 %t A121794 SL[n_, p_] := Module[{vars = Table[Unique[ a], {n^2}], iters, mat}, iters = Map[{#, 0, p - 1} &, vars]; mat = Partition[vars, n]; Reap[ Do[If[Det[mat, Modulus -> p] == 1, Sow[mat], Continue[]], Evaluate[Sequence @@ iters]]][[2, 1]]]
 %t A121794 a0 = SL[2, 3];
 %t A121794 M[n_] := a0[[1 + Mod[n, Length[a0]]]]
 %t A121794 v[1] = {0, 1}
 %t A121794 v[n_] := v[n] = M[n].v[n - 1]
 %t A121794 a = Table[Floor[v[n][[1]]], {n, 1, 50}]
-%K A121794 nonn,uned
+%o A121794 (PARI) a(n) = my(M=[], v=[0,1]~); for(a=0,2, for(b=0,2, for(c=0,2, for(d=0,2, if((a*d-b*c)%3==1, M=concat(M, [[a,b; c,d]])))))); for(k=2, n, v = M[1+k%24]*v); v[1]; \\ _Meghanto Majumder_, Dec 21 2026
+%o A121794 (Python)
+%o A121794 from itertools import product, cycle, islice
+%o A121794 matrices = [(a,b,c,d) for a,b,c,d in product(range(3), repeat=4) if (a*d - b*c) % 3 == 1]
+%o A121794 def a121794():
+%o A121794     x, y = 0, 1
+%o A121794     yield x
+%o A121794     for a, b, c, d in cycle(matrices[2:] + matrices[:2]):
+%o A121794         x, y = a*x + b*y, c*x + d*y
+%o A121794         yield x
+%o A121794 print(list(islice(a121794(), 32))) # _Meghanto Majumder_, Dec 21 2026
+%Y A121794 Cf. A121795, A121796, A007814.
+%K A121794 nonn,easy,less,changed
 %O A121794 1,3
 %A A121794 _Roger L. Bagula_, Aug 24 2006
+%E A121794 Edited by _Meghanto Majumder_, Dec 21 2026

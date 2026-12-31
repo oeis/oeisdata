@@ -1,0 +1,37 @@
+%I A403967 #10 Dec 30 2026 17:50:09
+%S A403967 0,11,72,237,608,1257,2376,4033,6504,9921,14600,20603,28512,38297,
+%T A403967 50496,65344,83456,104747,130248,159733,194280,234057,279752,331368,
+%U A403967 390432,456737,531136,614237,707168,809483,923400,1048024,1185576,1336017,1500296,1678874
+%N A403967 a(n) = n^4 - A398809(n): number of lattice points in the 4-dimensional hypercube [1,n]^4 not covered by any box [1,x_1] X [1,x_2] X [1,x_3] X [1,x_4] with x_1*x_2*x_3*x_4 = n.
+%H A403967 Soslan Daurov, <a href="/A403967/b403967.txt">Table of n, a(n) for n = 1..120</a>
+%H A403967 Soslan Daurov and Anton Kretov, <a href="https://doi.org/10.24108/preprints-3116072">Structural units of different-dimensional numbers</a>, preprint, 2026 [in Russian].
+%F A403967 a(n) = n^4 - A398809(n).
+%F A403967 a(1) = 0.
+%F A403967 a(p) = p^4 - 4*p + 3 for prime p.
+%F A403967 a(p^e) = p^(4*e) - Sum_{j=0..min(3,e)} (-1)^j * binomial(3,j) * binomial(e-j+3,3) * p^(e-j) for prime p and e >= 0.
+%e A403967 a(1) = 0: the 1 X 1 X 1 X 1 hypercube is fully covered by the unique factorization 1 = 1*1*1*1.
+%e A403967 a(2) = 11: the hypercube 2 X 2 X 2 X 2 has 16 cells; the factorizations 2 = 2*1*1*1 and its permutations cover A398809(2) = 5 cells, leaving 16 - 5 = 11.
+%o A403967 (Python)
+%o A403967 from functools import lru_cache
+%o A403967 def A(n, d):
+%o A403967     ds = tuple(x for x in range(1, n+1) if n % x == 0)
+%o A403967     W = {}; p = 0
+%o A403967     for x in ds: W[x] = x - p; p = x
+%o A403967     @lru_cache(None)
+%o A403967     def step(T, e):
+%o A403967         return frozenset(m//a for m in T for a in ds if m % a == 0 and a >= e)
+%o A403967     @lru_cache(None)
+%o A403967     def H(t, T):
+%o A403967         if t == 0: return 1 if 1 in T else 0
+%o A403967         s = 0
+%o A403967         for e in ds:
+%o A403967             u = step(T, e)
+%o A403967             if u: s += W[e]*H(t-1, u)
+%o A403967         return s
+%o A403967     return H(d, frozenset({n}))
+%o A403967 def a(n): return n**4 - A(n, 4)
+%o A403967 print([a(n) for n in range(1, 37)])
+%Y A403967 Cf. A398809, A398812, A399189.
+%K A403967 nonn,new
+%O A403967 1,2
+%A A403967 _Soslan Daurov_, Dec 20 2026

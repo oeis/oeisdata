@@ -1,0 +1,36 @@
+%I A403528 #17 Dec 30 2026 14:21:07
+%S A403528 3,4,11,26,56,134,307,719,1678,3917,9203,21759,51468,122285,291089
+%N A403528 Number of states in the minimal binary automaton with output for the Catalan numbers modulo 2^n.
+%C A403528 The automaton reads the binary digits of k least significant first. Extra high-order zeros do not change its output. The output is C(k) mod 2^n, where C(k) = A000108(k) and C(0) = 1.
+%C A403528 Equivalently, a(n) is the number of distinct sequences (C(2^j*k+r) mod 2^n)_{k>=0} with j >= 0 and 0 <= r < 2^j, i.e., the size of the 2-kernel of the Catalan numbers modulo 2^n.
+%C A403528 The Catalan row of Table 2 in the Shvets link uses C(0) = 0. For 2 <= n <= 10, computation shows that replacing only C(0) by 0 increases the minimum by exactly 2.
+%H A403528 Eric Rowland and Reem Yassawi, <a href="https://doi.org/10.5802/jtnb.901">Automatic congruences for diagonals of rational functions</a>, J. Théor. Nombres Bordeaux, 27 (2015), 245-288. See Section 3.1.
+%H A403528 Alex Shvets, <a href="https://arxiv.org/abs/2611.01481">Linear-exponent bounds for the automatic complexity of rational diagonals modulo prime powers</a>, arXiv:2611.01481 [math.GM], 2026. See Section 9.2, Table 2.
+%e A403528 Modulo 2, C(k) is odd exactly when k = 2^j-1 for some j >= 0. Its even-indexed subsequence is (1,0,0,...) and its odd-indexed subsequence is itself. The 2-kernel consists of these two sequences and the all-zero sequence, so a(1) = 3.
+%o A403528 (Python)
+%o A403528 import numpy as np
+%o A403528 from math import comb
+%o A403528 from scipy.signal import convolve2d as mul
+%o A403528 def a(n):
+%o A403528     m = 2**n
+%o A403528     pw = lambda A, e: mul(pw(A, e-1), A) % m if e else np.ones((1, 1), dtype=int)
+%o A403528     Q = np.array([[1, 0, 0], [-1, -2, -1]])  # Q = 1 - x*(1+y)^2; C(k) = [x^k*y^k] (1-y)/Q
+%o A403528     Q2 = np.kron(Q, [[1, 0], [0, 0]])[:3, :5]  # Q(x^2,y^2)
+%o A403528     G = sum(comb(n+j-1, j)*mul(pw(Q2-mul(Q, Q), j), pw(Q2, n-j)) for j in range(n)) % m
+%o A403528     states = [mul([[1, -1]], pw(Q, 2*n-1)) % m]  # numerators P of P/Q^(2n)
+%o A403528     index, out, edges, size = {states[0].tobytes(): 0}, [], [], 0
+%o A403528     for P in states:  # P/Q^(2n) == P*G/Q(x^2,y^2)^(2n) (mod 2^n)
+%o A403528         F = mul(P, G) % m; out.append(int(P[0, 0])); edges.append([])
+%o A403528         for C in (F[::2, ::2].copy(), F[1::2, 1::2].copy()):  # next digit 0, 1
+%o A403528             if C.tobytes() not in index: index[C.tobytes()] = len(states); states.append(C)
+%o A403528             edges[-1].append(index[C.tobytes()])
+%o A403528     while size < len(set(out)):  # Moore minimization
+%o A403528         size, lab = len(set(out)), {}
+%o A403528         out = [lab.setdefault((out[i], out[u], out[v]), len(lab)) for i, (u, v) in enumerate(edges)]
+%o A403528     return size
+%o A403528 print([a(n) for n in range(1, 11)])
+%Y A403528 Cf. A000108, A036987, A354297, A401773.
+%K A403528 nonn,more,new
+%O A403528 1,1
+%A A403528 _Alex Shvets_, Dec 10 2026
+%E A403528 a(11)-a(15) from _Sean A. Irvine_, Dec 30 2026

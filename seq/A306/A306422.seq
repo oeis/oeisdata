@@ -1,10 +1,41 @@
-%I A306422 #14 Dec 17 2026 14:26:52
-%S A306422 1,1,2,5,14,42,138,462,1663
+%I A306422 #21 Dec 30 2026 06:21:58
+%S A306422 1,1,2,5,14,42,138,462,1663,6160,23478,95490,379266,1688384,7369882,
+%T A306422 34295362,159940455,764703420,3799298034,18571246878,102762221376,
+%U A306422 535911668296,3028112305026,16552197023868,94984618733736,560999412487412,3319797976661304
 %N A306422 Maximum number of coalescent histories among matching pairs of binary, rooted leaf-labeled gene trees and species trees with n leaves.
 %C A306422 Consider the unlabeled binary, rooted, leaf-labeled tree topologies with n leaves (A001190). For each unlabeled topology, choose an arbitrary labeling with distinct labels for the n leaves, and assign it to both gene tree and species tree. Compute the number of coalescent histories for that matching (gene tree, species tree) pair according to a recursion (Rosenberg 2007, Theorem 3.1). The sequence a(n) gives the largest number observed among all unlabeled topologies.
+%H A306422 Daniel Mahl, <a href="/A306422/b306422.txt">Table of n, a(n) for n = 1..60</a>
 %H A306422 N. A. Rosenberg, <a href="https://doi.org/10.1089/cmb.2006.0109">Counting coalescent histories</a>, J. Comput. Biol. 14 (2007), 360-377.
+%o A306422 (Python)
+%o A306422 # A306422: maximum number of coalescent histories, matching gene tree and species tree, n leaves.
+%o A306422 # h(T,m) = number of histories of subtree T if m branches (its own root branch and those above) are available.
+%o A306422 #   h(leaf,m) = 1,  h((L,R),m) = Sum_{k=1..m} h(L,k+1)*h(R,k+1);  histories of T = h(T,1).
+%o A306422 # Every h grows if one of its factors grows, so a subtree that is beaten by another
+%o A306422 # subtree of the same size for every m can be thrown away without losing the maximum.
+%o A306422 def better(v, w):                      # v is at least as good as w for every m
+%o A306422     return all(x >= y for x, y in zip(v, w))
+%o A306422 def a(n):
+%o A306422     best = {1: [(1,)*n]}               # best[s]: lists (h(T,1), h(T,2), ...) that are still needed
+%o A306422     for s in range(2, n+1):
+%o A306422         found = set()
+%o A306422         for i in range(1, s//2 + 1):   # left part has i leaves, right part s-i leaves
+%o A306422             for L in best[i]:
+%o A306422                 for R in best[s-i]:
+%o A306422                     total, v = 0, []
+%o A306422                     for m in range(1, n-s+2):
+%o A306422                         total += L[m]*R[m]   # index m means h(.,m+1)
+%o A306422                         v.append(total)
+%o A306422                     found.add(tuple(v))
+%o A306422         best[s] = []
+%o A306422         for v in sorted(found, reverse=True):
+%o A306422             if not any(better(w, v) for w in best[s]):
+%o A306422                 best[s].append(v)
+%o A306422     return max(v[0] for v in best[n])
+%o A306422 if __name__ == "__main__":
+%o A306422     print([a(n) for n in range(1, 31)]) # _Daniel Mahl_, Dec 29 2026
 %Y A306422 Cf. A001190.
 %Y A306422 A000108 and A005817 give the numbers of coalescent histories for specific families of matching gene trees and species trees.
-%K A306422 nonn,more,changed
+%K A306422 nonn,changed
 %O A306422 1,3
 %A A306422 _Noah A Rosenberg_, Feb 14 2019
+%E A306422 a(10)-a(27) from _Daniel Mahl_, Dec 29 2026

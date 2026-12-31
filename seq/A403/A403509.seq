@@ -1,0 +1,48 @@
+%I A403509 #9 Dec 30 2026 19:24:17
+%S A403509 0,0,0,0,0,0,0,0,0,1,0,1,0,3,0,0,0,0,0,5,1,6,0,3,0,10,0,13,0,2,0,0,3,
+%T A403509 15,0,1,0,21,6,13,0,8,0,26,1,28,0,6,0,2,10,45,0,0,1,34,15,36,0,8,0,45,
+%U A403509 6,0,3,19,0,71,21,6,0,3,0,55,0,105,0,36,0,26
+%N A403509 a(n) = A400040(n) - A238690(n).
+%C A403509 Numbers k such that a(k) = 0 are in A402770 (union of A000961, A006094, and A400844).
+%C A403509 a(p^m) = 0 for prime p and m >= 0, that is, p^m in A000961.
+%C A403509 a(p*q) = 0 for consecutive primes p < q, that is, p*q in A006094.
+%C A403509 a(k) = 0 for k = p*q^m, primes p < q, m > 1 (k in A400844).
+%H A403509 Michael De Vlieger, <a href="/A403509/b403509.txt">Table of n, a(n) for n = 1..10000</a>
+%e A403509 Let the "key" node (a,b,...,z) be such that the coordinates correspond to the ordered multiset of prime power factor exponents of k.
+%e A403509 In the following diagrams, we plot "x" for nodes (i,j) and "o" for the "key" node (a,b), which are both counted by both A238690(k) and A400040(k), and we plot "*" for nodes (i,j) that are only counted by A400040(k).
+%e A403509 .
+%e A403509 Diagram for a number k = 2^m, with m = 3, that is, for k = 8:
+%e A403509 .
+%e A403509   j\i| 0  1  2  3
+%e A403509   ---+-----------
+%e A403509    0 | x  x  x  o
+%e A403509 A400040(8) - A238690(8) = 4 - 4 = 0.
+%e A403509 .
+%e A403509 Diagram for a number k of the form 2^a * 3^b, with a = 1, b = 2; i.e., for k = 2^1 * 3^2 = 18 at left. At right, translating the nodes into numbers, we see that only 16 is missing from the numbers m <= k such that rad(m) | k (i.e., row k = 18 of A162306).
+%e A403509 .
+%e A403509   j\i| 0  1  2  3            j\i|  0   1   2   3   4
+%e A403509   ---+-----------            ---+--------------------
+%e A403509    0 | x  x  x  x             0 |  1   2   4   8 (16)
+%e A403509    1 | x  x  x                1 |  3   6  12
+%e A403509    2 | x  o                   2 |  9  18
+%e A403509 A400040(18) - A238690(18) = 9 - 9 = 0. (Though row 18 = 2 * 3^2 of A162306 has 10 terms, the fewest terms for a number of the form k = lpf(k) * gpf(k)^2 is 9; 3 * 5^2 = 45, and row 45 of A162306 has only 9 terms. This is to say that A010846(p*q^2) >= 9 for primes p < q. Whatever number k of that form we select will retain the nodes marked by "x" and "o".)
+%e A403509 .
+%e A403509 Diagram for a number k of the form 2^a * 3^b, with a = 4, b = 2; i.e., for k = 2^4 * 3^2 = 144 at left. At right, translating the nodes into numbers, we see that 128 is in row k = 144 of A162306 but is not among the nodes, and that the nodes 162 and 243 are not in that row.
+%e A403509 .
+%e A403509   j\i| 0  1  2  3  4  5  6   j\i|    0    1   2   3   4   5   6    7
+%e A403509   ---+--------------------   ---+---------------------------------
+%e A403509    0 | x  x  x  x  x  x  x    0 |    1    2   4   8  16  32  64 (128)
+%e A403509    1 | x  x  x  x  x  x       1 |    3    6  12  24  48  96
+%e A403509    2 | x  x  x  x  o          2 |    9   18  36  72 144
+%e A403509    3 | *  *  *                3 |   27   54 108
+%e A403509    4 | *  *                   4 |   81 [162]
+%e A403509    5 | *                      5 | [243]
+%e A403509 A400040(144) - A238690(144) = 24 - 18 = 6. (There is no way to get a row k in A162306 with fewer than 23 terms, for numbers k of the form lpf(k)^4 * gpf(k)^2. This is to say that A010846(p^4*q^2) >= 23 for primes p < q. Whatever number k of that form we select will retain the nodes marked by "x" and "o".)
+%t A403509 a238690[x_] := Module[{facs}, If[Abs[x] <= 1, 1, facs = FactorInteger@ Abs[x]; Count[Tuples@ Map[Range[0, #] &, If[x == 1, {}, Flatten[ConstantArray[PrimePi[#1], #2] & @@@ facs]]], _?(OrderedQ[#, LessEqual] &) ] ] ];
+%t A403509 a067255[x_] := If[x == 1, {0}, Function[f, ReplacePart[Table[0, {PrimePi[f[[-1, 1]] ] } ], #] &@ Map[PrimePi@ First[#] -> Last[#] &, f] ]@ FactorInteger[x] ];
+%t A403509 a400040[x_] := Module[{w}, w = a067255[x]; Binomial[Total[w] + #, #] - Sum[Binomial[Total@ w[[;; i]] + i - 1, i], {i, # - 1}] &@ Length[w] ];
+%t A403509 Array[a400040[#] - a238690[#] &, 120]
+%Y A403509 Cf. A000961, A006094, A010846, A067255, A238690, A400844, A402080, A402770, A162306, A400040.
+%K A403509 nonn,new
+%O A403509 1,14
+%A A403509 _Michael De Vlieger_, Dec 17 2026

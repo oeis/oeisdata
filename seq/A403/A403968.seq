@@ -1,0 +1,37 @@
+%I A403968 #10 Dec 30 2026 17:53:59
+%S A403968 0,26,232,998,3104,7720,16776,32672,58968,99884,161000,248616,371232,
+%T A403968 537648,759184,1048255,1419776,1889192,2476008,3199554,4083800,
+%U A403968 5153336,6436232,7961893,9765344,11881020,14348416,17209662,20511008,24299104,28629000,33553430
+%N A403968 a(n) = n^5 - A398810(n): number of lattice points in the 5-dimensional hypercube [1,n]^5 not covered by any box [1,x_1] X [1,x_2] X [1,x_3] X [1,x_4] X [1,x_5] with x_1*x_2*x_3*x_4*x_5 = n.
+%H A403968 Soslan Daurov, <a href="/A403968/b403968.txt">Table of n, a(n) for n = 1..120</a>
+%H A403968 Soslan Daurov and Anton Kretov, <a href="https://doi.org/10.24108/preprints-3116072">Structural units of different-dimensional numbers</a>, preprint, 2026 [in Russian].
+%F A403968 a(n) = n^5 - A398810(n).
+%F A403968 a(1) = 0.
+%F A403968 a(p) = p^5 - 5*p + 4 for prime p.
+%F A403968 a(p^e) = p^(5*e) - Sum_{j=0..min(4,e)} (-1)^j * binomial(4,j) * binomial(e-j+4,4) * p^(e-j) for prime p and e >= 0.
+%e A403968 a(1) = 0: the 1 X 1 X 1 X 1 X 1 hypercube is fully covered by the unique factorization 1 = 1*1*1*1*1.
+%e A403968 a(2) = 26: the hypercube 2 X 2 X 2 X 2 X 2 has 32 cells; the factorization 2 = 2*1*1*1*1 and its permutations cover A398810(2) = 6 cells, leaving 32 - 6 = 26.
+%o A403968 (Python)
+%o A403968 from functools import lru_cache
+%o A403968 def A(n, d):
+%o A403968     ds = tuple(x for x in range(1, n+1) if n % x == 0)
+%o A403968     W = {}; p = 0
+%o A403968     for x in ds: W[x] = x - p; p = x
+%o A403968     @lru_cache(None)
+%o A403968     def step(T, e):
+%o A403968         return frozenset(m//a for m in T for a in ds if m % a == 0 and a >= e)
+%o A403968     @lru_cache(None)
+%o A403968     def H(t, T):
+%o A403968         if t == 0: return 1 if 1 in T else 0
+%o A403968         s = 0
+%o A403968         for e in ds:
+%o A403968             u = step(T, e)
+%o A403968             if u: s += W[e]*H(t-1, u)
+%o A403968         return s
+%o A403968     return H(d, frozenset({n}))
+%o A403968 def a(n): return n**5 - A(n, 5)
+%o A403968 print([a(n) for n in range(1, 33)])
+%Y A403968 Cf. A398810, A398812, A399189.
+%K A403968 nonn,new
+%O A403968 1,2
+%A A403968 _Soslan Daurov_, Dec 20 2026

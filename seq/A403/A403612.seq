@@ -1,0 +1,40 @@
+%I A403612 #9 Dec 30 2026 15:14:06
+%S A403612 0,1,1,1,1,2,2,2,3,4,4,4,4,4,4,5,5,6,6,6,6,7,7,7,8,8,8,9,9,9,10,10,10,
+%T A403612 11,11,11,12,12,12
+%N A403612 Minimum number of mutually nonattacking queens on nonprime squares needed to attack all prime-numbered squares of an n X n board labeled 1 through n^2 in the Ulam spiral.
+%H A403612 OEIS Wiki, <a href="https://oeis.org/wiki/Ulam_spiral">Ulam spiral</a>.
+%e A403612 For n = 1 there are no primes, so a(1) = 0.
+%e A403612 For n = 3, the Ulam spiral is
+%e A403612   5 4 3
+%e A403612   6 1 2
+%e A403612   7 8 9
+%e A403612 A queen placed on 1 attacks 2 horizontally and 3, 5 and 7 diagonally. These are all the primes on the board. Hence a(3) = 1.
+%o A403612 (Python)
+%o A403612 from math import isqrt
+%o A403612 def a(n):
+%o A403612     p, q = set(), set()
+%o A403612     z, d = 0j, 1
+%o A403612     for i in range(1, n*n+1):
+%o A403612         (p if i > 1 and all(i%j for j in range(2, isqrt(i)+1)) else q).add(z)
+%o A403612         z += d
+%o A403612         if z+d*1j not in p and z+d*1j not in q:
+%o A403612             d *= 1j
+%o A403612     def line(z, w):
+%o A403612         x, y = abs((z-w).real), abs((z-w).imag)
+%o A403612         return x*y == 0 or x == y
+%o A403612     hits = {v: {w for w in p if line(v, w)} for v in q}
+%o A403612     def cover(P, Q, k):
+%o A403612         if not P: return True
+%o A403612         if not k: return False
+%o A403612         for v in sorted(Q, key=lambda u: -len(P & hits[u])):
+%o A403612             if k*len(P & hits[v]) < len(P): break
+%o A403612             Q.remove(v)
+%o A403612             if cover(P - hits[v], {w for w in Q if not line(v, w)}, k-1):
+%o A403612                 return True
+%o A403612         return False
+%o A403612     return next(k for k in range(n+1) if cover(p, q.copy(), k))
+%o A403612 print([a(n) for n in range(1, 17)])
+%Y A403612 Cf. A075324, A399941, A037009, A316885.
+%K A403612 nonn,hard,more,new
+%O A403612 1,6
+%A A403612 _Vicente Valle_, Dec 12 2026
